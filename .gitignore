@@ -1,0 +1,53 @@
+# Secrets, tokens, and authentication artifacts (NEVER commit!)
+.env
+.env.*
+config/
+*token*
+*cookie*
+*secret*
+*client_secret*
+*youtube_token*
+*credential*
+*auth*.json
+*qr*.png
+douyin_login_qr*
+
+# Generated local media, scratch outputs & B-roll frame caches (auto-hydrated on render)
+output/
+tmp/
+user_recordings/
+.cache/
+*.log
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.webm
+*.pcm
+*.jpg
+*.jpeg
+assets/real_media/broll_*/
+assets/real_media/kart_*
+templates/danche_kartsim_champion.html
+
+# Explicitly allow tracked CC0/CC-BY real media seed plates, BGM, and README previews
+!assets/*.png
+!assets/*.jpg
+!assets/bgm/*.mp3
+!assets/real_media/*.jpg
+!assets/real_media/*.png
+!assets/real_media/credits.json
+assets/real_media/kart_*
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · 硅芯解骇 Real Silicon Matrix Stage (1080x1920)</title>
+<style>
+  :root {
+    --bg: #101217;
+    --bg2: #0a0c10;
+    --gold: #e5b95c;
+    --gold-deep: #b8872c;
+    --cyan: #56b6c2;
+    --ink: #f8fafc;
+    --muted: #94a3b8;
+    --panel: rgba(20, 24, 32, 0.80);
+    --line: rgba(255, 255, 255, 0.10);
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background:
+      radial-gradient(circle at 24% 26%, rgba(229, 185, 92, 0.11) 0%, transparent 52%),
+      radial-gradient(circle at 76% 68%, rgba(86, 182, 194, 0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #12151b 0%, #0b0d12 100%);
+    overflow: hidden;
+  }
+
+  /* Subtle Architectural Blueprint Grid */
+  #grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+    background-size: 72px 72px;
+    pointer-events: none;
+  }
+
+  /* Top Silicon Decode Watermark & Progress */
+  .sd-topbar {
+    position: absolute;
+    left: 64px;
+    width: 868px;
+    top: 86px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sd-prog {
+    display: flex;
+    gap: 8px;
+    height: 3px;
+  }
+  .sd-pseg {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+  .sd-pfill {
+    height: 100%;
+    width: 0%;
+    background: var(--gold);
+  }
+  .sd-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+  .sd-watermark {
+    color: rgba(229, 185, 92, 0.90);
+    font-weight: 700;
+  }
+
+  /* Scene Stage */
+  .sd-stage {
+    position: absolute;
+    left: 64px;
+    top: 158px;
+    width: 868px;
+    height: 1228px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity, transform;
+  }
+
+  .sd-sec-title {
+    font-size: 44px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.03em;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .sd-sec-title::before {
+    content: "";
+    width: 6px;
+    height: 40px;
+    background: var(--gold);
+    border-radius: 3px;
+  }
+
+  /* Shared Real Media Frame */
+  .sd-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #080a0e;
+    border: 1.5px solid rgba(229, 185, 92, 0.50);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62);
+  }
+  .sd-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .sd-crop-clean {
+    transform: scale(1.13);
+    transform-origin: 64% 58%;
+  }
+  .sd-vig {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(10,12,16,0.34) 0%, transparent 25%, transparent 72%, rgba(10,12,16,0.74) 100%);
+  }
+  .sd-badge {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    background: rgba(12, 14, 19, 0.84);
+    border: 1px solid rgba(229, 185, 92, 0.58);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    color: #fde68a;
+    letter-spacing: 0.06em;
+  }
+  .sd-badge.cyan {
+    border-color: rgba(86, 182, 194, 0.65);
+    color: #a5f3fc;
+  }
+  .sd-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+  .sd-cap {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: rgba(248, 250, 252, 0.88);
+    background: rgba(10, 12, 16, 0.78);
+    padding: 4px 10px;
+    border-radius: 5px;
+  }
+
+  /* Scene 1: Real 30fps AD102 Silicon Die Deep-Zoom Video + Keynote Arena Photo */
+  .chronicle-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+  }
+  .giant-year {
+    position: absolute;
+    top: 10px;
+    right: -6px;
+    font-family: var(--font-mono);
+    font-size: 190px;
+    font-weight: 900;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, rgba(229, 185, 92, 0.28) 0%, rgba(229, 185, 92, 0.04) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    pointer-events: none;
+    user-select: none;
+  }
+  .silicon-broll-box {
+    width: 100%;
+    height: 365px;
+  }
+  .chr-split-row {
+    display: grid;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 20px;
+    align-items: center;
+  }
+  .chr-text-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .chr-hero {
+    font-size: 84px;
+    font-weight: 900;
+    line-height: 1.06;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+  .chr-gold {
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.03em;
+  }
+  .keynote-card {
+    height: 224px;
+    border-radius: 14px;
+  }
+  .chr-myth {
+    font-size: 27px;
+    color: #cbd5e1;
+    line-height: 1.48;
+    padding: 16px 22px;
+    background: rgba(20, 24, 32, 0.72);
+    border-left: 4px solid var(--gold);
+    border-radius: 0 10px 10px 0;
+  }
+
+  /* Scene 2: Real Hardware Museum Duel (rtx4090_fe + Gold titan_06) + Real Live typesafe.ai Video */
+  .duel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .pedestal {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 18px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pedestal.gold-card {
+    border-color: rgba(229, 185, 92, 0.70);
+    background: linear-gradient(180deg, rgba(229, 185, 92, 0.14) 0%, rgba(18, 20, 26, 0.90) 54%);
+    box-shadow: 0 16px 40px rgba(229, 185, 92, 0.14);
+  }
+  .ped-photo {
+    height: 192px;
+    border-radius: 11px;
+    overflow: hidden;
+    position: relative;
+    background: #06070a;
+    border: 1px solid #353d4a;
+  }
+  .pedestal.gold-card .ped-photo {
+    border-color: rgba(229, 185, 92, 0.75);
+  }
+  .ped-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.13);
+    transform-origin: 62% 56%;
+  }
+  .ped-tag {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 5px;
+    background: rgba(12, 14, 19, 0.86);
+    color: #cbd5e1;
+  }
+  .pedestal.gold-card .ped-tag { color: var(--gold); border: 1px solid rgba(229, 185, 92, 0.5); }
+  .ped-name {
+    font-size: 30px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .ped-cap {
+    font-family: var(--font-mono);
+    font-size: 46px;
+    font-weight: 900;
+    color: #94a3b8;
+    line-height: 1.05;
+  }
+  .pedestal.gold-card .ped-cap { color: var(--gold); }
+  .ped-note {
+    font-size: 22px;
+    color: #cbd5e1;
+    line-height: 1.4;
+  }
+  .ts-broll-win {
+    width: 100%;
+    height: 356px;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1.5px solid rgba(229, 185, 92, 0.58);
+    background: #0b0d12;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.65);
+  }
+  .ts-chrome {
+    height: 36px;
+    background: #161a22;
+    border-bottom: 1px solid rgba(229, 185, 92, 0.30);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: #fde68a;
+    flex-shrink: 0;
+  }
+  .ts-chrome-dots {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .ts-chrome-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    background: rgba(229, 185, 92, 0.65);
+  }
+  .ts-frame-wrap {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    background: #0c0e13;
+  }
+  .ts-frame-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  /* Scene 3: Exact Westmere Tensor-Core 4x4 Matrix Math + Real Live typesafe.ai Strip + KPIs */
+  .mat-stage-bg {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    padding: 16px;
+    border: 1px solid rgba(229, 185, 92, 0.28);
+    background: rgba(14, 17, 23, 0.86);
+  }
+  .mat-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.16;
+    filter: contrast(1.2) saturate(0.5);
+    pointer-events: none;
+  }
+  .mat-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .math-formula {
+    font-family: var(--font-mono);
+    font-size: 40px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.04em;
+  }
+  .math-formula .g { color: var(--gold); }
+  .math-formula .c { color: var(--cyan); }
+
+  .matrix-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .mat-box {
+    flex: 1;
+    background: rgba(13, 16, 22, 0.88);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .mat-hdr {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--muted);
+  }
+  .mat-hdr.g { color: var(--gold); }
+  .mat-hdr.c { color: var(--cyan); }
+  .mat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .mcell {
+    height: 46px;
+    border-radius: 5px;
+    background: #1a1f29;
+    border: 1px solid #2b3240;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 800;
+    color: #94a3b8;
+  }
+  .mcell.hi-gold {
+    background: var(--gold);
+    border-color: #fde68a;
+    color: #111318;
+    box-shadow: 0 0 14px rgba(229, 185, 92, 0.45);
+  }
+  .mcell.hi-cyan {
+    background: var(--cyan);
+    border-color: #a5f3fc;
+    color: #0b1116;
+    box-shadow: 0 0 14px rgba(86, 182, 194, 0.45);
+  }
+  .mat-op {
+    font-family: var(--font-mono);
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--muted);
+  }
+  .mac-bar {
+    background: rgba(18, 22, 30, 0.94);
+    border: 1px solid rgba(229, 185, 92, 0.35);
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 23px;
+    font-weight: 800;
+  }
+  .mac-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mp-g { background: var(--gold); color: #111; padding: 4px 9px; border-radius: 5px; }
+  .mp-c { background: var(--cyan); color: #111; padding: 4px 9px; border-radius: 5px; }
+  .mac-res { color: var(--gold); font-size: 27px; }
+
+  .ts-mini-strip {
+    height: 255px;
+  }
+
+  .sd-stat-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .sd-stat {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--gold);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .sd-stat.cyan-top { border-top-color: var(--cyan); }
+  .sd-stat-k { font-family: var(--font-mono); font-size: 17px; color: var(--muted); letter-spacing: 0.08em; }
+  .sd-stat-v { font-family: var(--font-mono); font-size: 62px; font-weight: 900; color: var(--gold); line-height: 1.06; margin: 4px 0; }
+  .sd-stat.cyan-top .sd-stat-v { color: var(--cyan); }
+  .sd-stat-s { font-size: 21px; color: #cbd5e1; }
+
+  /* Scene 4: Real Gold TITAN Shroud + Real Exposed PCB Dual Museum Showcase */
+  .die-dual-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 18px;
+    height: 360px;
+  }
+  .sd-trace {
+    background: #0b0d12;
+    border: 1px solid #262c38;
+    border-left: 5px solid var(--gold);
+    border-radius: 12px;
+    padding: 22px 24px;
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sd-trace-cmd { font-size: 25px; color: #ffffff; font-weight: 700; }
+  .sd-trace-out { font-size: 21px; color: #cbd5e1; }
+  .sd-trace-out .ok { color: var(--gold); font-weight: 800; }
+  .sd-thesis {
+    font-size: 36px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.38;
+    padding: 20px 26px;
+    background: rgba(229, 185, 92, 0.11);
+    border-left: 6px solid var(--gold);
+    border-radius: 10px;
+  }
+  .sd-thesis span { color: var(--gold); }
+
+  /* Crisp Unboxed Documentary White Subtitle */
+  .subtitle-zone {
+    position: absolute;
+    left: 64px;
+    width: 868px;
+    bottom: 358px;
+    z-index: 25;
+    pointer-events: none;
+    text-align: center;
+    min-height: 94px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #sub-text {
+    font-size: 35px;
+    font-weight: 700;
+    line-height: 1.42;
+    color: #f8fafc;
+    letter-spacing: 0.03em;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.96), 0 1px 3px rgba(0, 0, 0, 0.98);
+  }
+
+  /* Cover Mode (Real Brushed-Gold TITAN Studio Photo + Silicon Poster, 3:4 Safe) */
+  #cover-mode {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    background: #0d0f14;
+    overflow: hidden;
+  }
+  .scov-bg-die {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.20;
+    filter: contrast(1.2) sepia(0.35);
+  }
+  .scov {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    top: 290px;
+    bottom: 306px;
+    border: 1.5px solid rgba(229, 185, 92, 0.52);
+    border-radius: 18px;
+    background: rgba(13, 15, 21, 0.90);
+    padding: 36px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .scov-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 14px;
+  }
+  .scov-photo {
+    width: 100%;
+    height: 315px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid rgba(229, 185, 92, 0.65);
+    position: relative;
+    background: #050608;
+  }
+  .scov-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.13);
+    transform-origin: 60% 56%;
+  }
+  .scov-num {
+    font-family: var(--font-mono);
+    font-size: 96px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 0.96;
+  }
+  .scov-title {
+    font-size: 76px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #ffffff;
+  }
+  .scov-title span { color: var(--gold); }
+  .scov-sub { font-size: 30px; color: #cbd5e1; line-height: 1.38; }
+  .scov-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .scov-pill {
+    border: 1px solid rgba(229, 185, 92, 0.38);
+    border-radius: 10px;
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 800;
+    color: #f8fafc;
+    background: rgba(229, 185, 92, 0.09);
+  }
+  .scov-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="grid-bg"></div>
+  <div id="video-mode">
+    <div class="sd-topbar">
+      <div class="sd-prog" id="sd-prog"></div>
+      <div class="sd-meta">
+        <span id="sd-brand">ARCHITECTURE DECODE</span>
+        <span class="sd-watermark">硅芯解骇 · SILICON DECODE</span>
+      </div>
+    </div>
+    <div id="sd-root"></div>
+    <div class="subtitle-zone"><div id="sub-text"></div></div>
+  </div>
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const smoothstep = u => { const x = clamp(u); return x * x * (3 - 2 * x); };
+  const EXPO = 1 - Math.pow(2, -10);
+  const easeOutExpo = u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * clamp(u))) / EXPO);
+
+  let SPEC = null;
+  let STAGES = [];
+
+  function cleanText(s) {
+    return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖]/gu, "").trim();
+  }
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function mediaUrl(rel) {
+    const base = (SPEC && SPEC.media_base_url) ? SPEC.media_base_url.replace(/\/+$/, "") : "../assets/real_media";
+    return `${base}/${rel}`;
+  }
+  function brollFrameUrl(dirName, localT, total = 150, fps = 30, offset = 0) {
+    const idx = ((Math.floor(Math.max(0, localT) * fps) + offset) % total) + 1;
+    return mediaUrl(`${dirName}/f_${String(idx).padStart(3, "0")}.jpg`);
+  }
+  async function setImgAndDecode(imgEl, url) {
+    if (!imgEl || imgEl.dataset.cur === url) return;
+    imgEl.dataset.cur = url;
+    imgEl.src = url;
+    try { await imgEl.decode(); } catch (_) {}
+  }
+  async function waitAllImgs(root) {
+    const imgs = Array.from(root.querySelectorAll("img"));
+    await Promise.all(imgs.map(im => {
+      if (im.complete && im.naturalWidth > 0) return Promise.resolve();
+      return im.decode().catch(() => {});
+    }));
+  }
+
+  function buildStageHtml(sc, idx) {
+    const secTitle = cleanText(sc.section_title || sc.kicker || `CHAPTER 0${idx + 1}`);
+
+    if (sc.type === "chronicle_3d" || sc.type === "punch_split") {
+      const yr = cleanText(sc.year || "2026");
+      const hero = cleanText(sc.hero || "删掉语言");
+      const badge = cleanText(sc.badge || "前 OpenAI 核心研究员 · TypeSafe Jev");
+      const myth = cleanText(sc.myth || "");
+      return `
+        <div class="chronicle-wrap">
+          <div class="giant-year" data-role="year">${esc(yr)}</div>
+          <div class="sd-sec-title">${esc(secTitle)}</div>
+          <div class="sd-media silicon-broll-box" data-role="sil-box">
+            <img data-broll="broll_silicon_zoom" data-offset="0" src="${brollFrameUrl("broll_silicon_zoom", 0)}" alt="Real AD102 Infrared Silicon Die Zoom" />
+            <div class="sd-vig"></div>
+            <div class="sd-badge"><span class="sd-dot"></span>REAL IR MACRO · AD102 5NM SILICON DIE</div>
+            <div class="sd-cap">30FPS OPTICAL SCAN</div>
+          </div>
+          <div class="chr-split-row">
+            <div class="chr-text-col">
+              <div class="chr-hero" data-role="chr-hero">${esc(hero)}</div>
+              <div class="chr-gold" data-role="chr-gold">${esc(badge)}</div>
+            </div>
+            <div class="sd-media keynote-card">
+              <img src="${mediaUrl("jensen_keynote.jpg")}" alt="Real NVIDIA CES Keynote Arena" />
+              <div class="sd-vig"></div>
+              <div class="sd-cap">NVIDIA KEYNOTE</div>
+            </div>
+          </div>
+          ${myth ? `<div class="chr-myth" data-role="chr-myth">${esc(myth)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    if (sc.type === "hardware_duel" || sc.type === "versus_pill") {
+      const lTitle = cleanText(sc.bad_title || "传统自回归大模型");
+      const lCap = cleanText(sc.left_metric || "~7,000 ms");
+      const lNote = cleanText(sc.bad_note || "逐字串行吐文本 · 格式极易崩坏");
+      const rTitle = cleanText(sc.good_title || "TypeSafe · Jev");
+      const rCap = cleanText(sc.right_metric || "70 ms");
+      const rNote = cleanText(sc.good_note || "单次前向并行输出强类型判断与概率");
+      return `
+        <div class="sd-sec-title">${esc(secTitle)}</div>
+        <div class="duel-grid">
+          <div class="pedestal" data-role="ped-l">
+            <div class="ped-photo">
+              <img src="${mediaUrl("rtx4090_fe.png")}" alt="Real RTX Hardware Studio Photo" />
+              <div class="sd-vig"></div>
+              <div class="ped-tag">PROSE LLM · SERIAL</div>
+            </div>
+            <div class="ped-name">${esc(lTitle)}</div>
+            <div class="ped-cap">${esc(lCap)}</div>
+            <div class="ped-note">${esc(lNote)}</div>
+          </div>
+          <div class="pedestal gold-card" data-role="ped-r">
+            <div class="ped-photo">
+              <img src="${mediaUrl("titan_06.png")}" alt="Real Gold TITAN Hardware Photo" />
+              <div class="sd-vig"></div>
+              <div class="ped-tag">JEV · SYSTEM-1 GOLD</div>
+            </div>
+            <div class="ped-name">${esc(rTitle)}</div>
+            <div class="ped-cap">${esc(rCap)}</div>
+            <div class="ped-note">${esc(rNote)}</div>
+          </div>
+        </div>
+        <div class="ts-broll-win">
+          <div class="ts-chrome">
+            <div class="ts-chrome-dots"><i></i><i></i><i></i><span style="margin-left:8px;">LIVE OFFICIAL SITE · https://typesafe.ai</span></div>
+            <span>REAL SCROLL CAPTURE</span>
+          </div>
+          <div class="ts-frame-wrap">
+            <img data-broll="broll_typesafe_live" data-offset="12" src="${brollFrameUrl("broll_typesafe_live", 0, 150, 30, 12)}" alt="Live TypeSafe AI Website Capture" />
+          </div>
+        </div>
+      `;
+    }
+
+    if (sc.type === "matrix_mac" || sc.type === "speed_gauges") {
+      const matA = [1, 2, 3, 4, 0, 1, 2, 1, 2, 0, 1, 3, 1, 1, 0, 2];
+      const matB = [1, 0, 2, 1, 2, 1, 1, 0, 3, 2, 0, 1, 4, 0, 1, 2];
+      const cellsA = matA.map((v, i) => `<div class="mcell ${i < 4 ? "hi-gold" : ""}" data-role="ma" data-mi="${i}">${v}</div>`).join("");
+      const cellsB = matB.map((v, i) => `<div class="mcell ${i % 4 === 0 ? "hi-cyan" : ""}" data-role="mb" data-mi="${i}">${v}</div>`).join("");
+      const g = sc.gauges || [];
+      const g0 = g[0] || { label: "DECISION LATENCY", value: 70, suffix: " ms", sub: "单次并行矩阵前向 · 快 100 倍" };
+      const g1 = g[1] || { label: "SCHEMA ERROR RATE", value: 0, suffix: ".0%", sub: "强类型约束 · 输出零费用" };
+      return `
+        <div class="sd-sec-title">${esc(secTitle)}</div>
+        <div class="mat-stage-bg">
+          <img class="mat-bg-img" src="${mediaUrl("ad102_die_ir.jpg")}" alt="" />
+          <div class="mat-inner">
+            <div class="math-formula">D = <span class="g">W</span> × <span class="c">H</span> + b</div>
+            <div class="matrix-row">
+              <div class="mat-box">
+                <div class="mat-hdr g">W · 权重张量 (4×4)</div>
+                <div class="mat-grid">${cellsA}</div>
+              </div>
+              <div class="mat-op">×</div>
+              <div class="mat-box">
+                <div class="mat-hdr c">H · 上下文状态</div>
+                <div class="mat-grid">${cellsB}</div>
+              </div>
+            </div>
+            <div class="mac-bar" data-role="mac-bar">
+              <span class="mac-pair" data-role="mp" data-pi="0"><span class="mp-g">1</span><span class="mp-c">1</span></span>
+              <span>+</span>
+              <span class="mac-pair" data-role="mp" data-pi="1"><span class="mp-g">2</span><span class="mp-c">2</span></span>
+              <span>+</span>
+              <span class="mac-pair" data-role="mp" data-pi="2"><span class="mp-g">3</span><span class="mp-c">3</span></span>
+              <span>+</span>
+              <span class="mac-pair" data-role="mp" data-pi="3"><span class="mp-g">4</span><span class="mp-c">4</span></span>
+              <span class="mac-res">→ p = 0.994</span>
+            </div>
+          </div>
+        </div>
+        <div class="ts-broll-win ts-mini-strip">
+          <div class="ts-chrome">
+            <div class="ts-chrome-dots"><i></i><i></i><i></i><span style="margin-left:8px;">TYPESAFE.AI · LIVE BENCHMARK TRACE</span></div>
+            <span>REAL PAGE VIDEO</span>
+          </div>
+          <div class="ts-frame-wrap">
+            <img data-broll="broll_typesafe_live" data-offset="68" src="${brollFrameUrl("broll_typesafe_live", 0, 150, 30, 68)}" alt="TypeSafe Live Benchmark" />
+          </div>
+        </div>
+        <div class="sd-stat-pair">
+          <div class="sd-stat">
+            <div class="sd-stat-k">${esc(cleanText(g0.label))}</div>
+            <div class="sd-stat-v" data-role="snum" data-val="${Number(g0.value || 0)}" data-suf="${esc(g0.suffix || "")}">0</div>
+            <div class="sd-stat-s">${esc(cleanText(g0.sub || ""))}</div>
+          </div>
+          <div class="sd-stat cyan-top">
+            <div class="sd-stat-k">${esc(cleanText(g1.label))}</div>
+            <div class="sd-stat-v" data-role="snum" data-val="${Number(g1.value || 0)}" data-suf="${esc(g1.suffix || "")}">0</div>
+            <div class="sd-stat-s">${esc(cleanText(g1.sub || ""))}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* die_anatomy / clean_cmd */
+    const outs = (sc.outputs || []).map((o, oi) => `<div class="sd-trace-out" data-role="sout" data-oi="${oi}">${o}</div>`).join("");
+    return `
+      <div class="sd-sec-title">${esc(secTitle)}</div>
+      <div class="die-dual-grid" data-role="die-box">
+        <div class="sd-media">
+          <img class="sd-crop-clean" src="${mediaUrl("titan_04.png")}" alt="Real Brushed-Gold TITAN Shroud" />
+          <div class="sd-vig"></div>
+          <div class="sd-badge"><span class="sd-dot"></span>TITAN GOLD SHROUD</div>
+          <div class="sd-cap">REAL STUDIO PHOTO</div>
+        </div>
+        <div class="sd-media" style="border-color: rgba(86, 182, 194, 0.58);">
+          <img class="sd-crop-clean" src="${mediaUrl("titan_09.png")}" alt="Real Exposed GPU PCB Teardown" />
+          <div class="sd-vig"></div>
+          <div class="sd-badge cyan">JEV SYSTEM-1 · 0 PROSE</div>
+          <div class="sd-cap">EXPOSED SILICON PCB</div>
+        </div>
+      </div>
+      <div class="sd-trace" data-role="strace">
+        <div class="sd-trace-cmd">&gt; <span data-role="styped" data-full="${esc(sc.command || "")}"></span></div>
+        ${outs}
+      </div>
+      ${sc.cta ? `<div class="sd-thesis" data-role="sthesis">${sc.cta}</div>` : ""}
+    `;
+  }
+
+  window.__loadSpec = async function(spec) {
+    SPEC = spec;
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    document.getElementById("sd-brand").textContent = cleanText(spec.brand_badge || "SILICON ARCHITECTURE");
+    const scenes = spec.scenes || [];
+    document.getElementById("sd-prog").innerHTML = scenes.map((_, i) =>
+      `<div class="sd-pseg"><div class="sd-pfill" id="sdp-${i}"></div></div>`
+    ).join("");
+    const root = document.getElementById("sd-root");
+    root.innerHTML = "";
+    STAGES = [];
+    scenes.forEach((sc, i) => {
+      const div = document.createElement("div");
+      div.className = "sd-stage";
+      div.innerHTML = buildStageHtml(sc, i);
+      root.appendChild(div);
+      STAGES.push({ el: div, sc, idx: i });
+    });
+    await waitAllImgs(root);
+  };
+
+  window.__seek = async function(t) {
+    if (!SPEC || !STAGES.length) return;
+    let activeIdx = STAGES.length - 1;
+    for (let i = 0; i < STAGES.length; i++) {
+      if (t < STAGES[i].sc.end) { activeIdx = i; break; }
+    }
+    const imgTasks = [];
+    STAGES.forEach(({ el, sc, idx }) => {
+      const dur = Math.max(0.1, sc.end - sc.start);
+      const pf = document.getElementById(`sdp-${idx}`);
+      if (pf) {
+        if (idx < activeIdx) pf.style.width = "100%";
+        else if (idx > activeIdx) pf.style.width = "0%";
+        else pf.style.width = `${(clamp((t - sc.start) / dur) * 100).toFixed(1)}%`;
+      }
+      const isFirst = idx === 0;
+      const isLast = idx === STAGES.length - 1;
+      const fin = isFirst ? 1.0 : smoothstep(seg(t, sc.start - 0.25, sc.start + 0.30));
+      const fout = isLast ? 1.0 : (1.0 - smoothstep(seg(t, sc.end - 0.25, sc.end + 0.30)));
+      const vis = fin * fout;
+      if (vis < 0.005) {
+        el.style.visibility = "hidden";
+        el.style.opacity = "0";
+        return;
+      }
+      el.style.visibility = "visible";
+      el.style.opacity = vis.toFixed(3);
+      const lt = Math.max(0, t - sc.start);
+
+      /* Update deterministic 30fps real video B-roll frames */
+      el.querySelectorAll("img[data-broll]").forEach(img => {
+        const dir = img.getAttribute("data-broll");
+        const off = parseInt(img.getAttribute("data-offset") || "0", 10);
+        imgTasks.push(setImgAndDecode(img, brollFrameUrl(dir, lt, 150, 30, off)));
+      });
+
+      const pl = el.querySelector('[data-role="ped-l"]');
+      const pr = el.querySelector('[data-role="ped-r"]');
+      if (pl) {
+        const p = easeOutExpo(seg(lt, 0.05, 0.55));
+        pl.style.opacity = p.toFixed(3);
+        pl.style.transform = `translate3d(${((1 - p) * -20).toFixed(1)}px, 0, 0)`;
+      }
+      if (pr) {
+        const p = easeOutExpo(seg(lt, 0.32, 0.86));
+        pr.style.opacity = p.toFixed(3);
+        pr.style.transform = `translate3d(${((1 - p) * 20).toFixed(1)}px, 0, 0)`;
+      }
+      el.querySelectorAll('[data-role="mp"]').forEach(mp => {
+        const pi = parseInt(mp.getAttribute("data-pi") || "0", 10);
+        const p = easeOutExpo(seg(lt, 0.20 + pi * 0.26, 0.55 + pi * 0.26));
+        mp.style.opacity = p.toFixed(3);
+        mp.style.transform = `translate3d(0, ${((1 - p) * 12).toFixed(1)}px, 0)`;
+      });
+      el.querySelectorAll('[data-role="snum"]').forEach((nEl, ni) => {
+        const val = parseFloat(nEl.getAttribute("data-val") || "0");
+        const suf = nEl.getAttribute("data-suf") || "";
+        const p = easeOutExpo(seg(lt, 0.32 + ni * 0.28, 1.30 + ni * 0.28));
+        nEl.textContent = String(Math.round(val * p)) + suf;
+      });
+      const styped = el.querySelector('[data-role="styped"]');
+      if (styped) {
+        const full = styped.getAttribute("data-full") || "";
+        const c = Math.floor(clamp((lt - 0.12) / Math.min(1.2, dur * 0.30), 0, 1) * full.length);
+        styped.textContent = full.slice(0, c);
+      }
+      el.querySelectorAll('[data-role="sout"]').forEach(oEl => {
+        const oi = parseInt(oEl.getAttribute("data-oi") || "0", 10);
+        oEl.style.opacity = easeOutExpo(seg(lt, 0.78 + oi * 0.34, 1.18 + oi * 0.34)).toFixed(3);
+      });
+      const sth = el.querySelector('[data-role="sthesis"]');
+      if (sth) {
+        const p = easeOutExpo(seg(lt, 1.30, 1.90));
+        sth.style.opacity = p.toFixed(3);
+        sth.style.transform = `translate3d(0, ${((1 - p) * 16).toFixed(1)}px, 0)`;
+      }
+    });
+
+    if (imgTasks.length) await Promise.all(imgTasks);
+
+    const subEl = document.getElementById("sub-text");
+    const subs = STAGES[activeIdx].sc.subtitles || [];
+    let curSub = null;
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) { curSub = subs[i]; break; }
+    }
+    subEl.textContent = curSub ? cleanText(curSub.text) : "";
+  };
+
+  window.__renderCover = async function() {
+    if (!SPEC || !SPEC.cover) return;
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const el = document.getElementById("cover-mode");
+    el.style.display = "block";
+    const pills = (c.pills || []).slice(0, 3).map(p => `<div class="scov-pill">${esc(cleanText(p))}</div>`).join("");
+    el.innerHTML = `
+      <img class="scov-bg-die" src="${mediaUrl("ad102_die_ir.jpg")}" alt="" />
+      <div class="scov">
+        <div class="scov-top">
+          <span>${esc(cleanText(c.tag || "硅芯解骇 · ARCHITECTURE"))}</span>
+          <span>2026 · DECODE</span>
+        </div>
+        <div class="scov-photo">
+          <img src="${mediaUrl("titan_01.png")}" alt="Real Brushed-Gold TITAN RTX Studio Photo" />
+          <div class="sd-vig"></div>
+          <div class="sd-badge"><span class="sd-dot"></span>SILICON ARCHIVE · GOLD TITAN</div>
+        </div>
+        <div class="scov-num">${esc(cleanText(c.kicker_num || "70 ms"))}</div>
+        <div class="scov-title">${c.headline_html || esc(cleanText(c.headline || ""))}</div>
+        <div class="scov-sub">${esc(cleanText(c.subtitle || ""))}</div>
+        <div class="scov-pills">${pills}</div>
+        <div class="scov-foot">
+          <span>${esc(cleanText(c.footer || "TYPESAFE AI · JEV · SILICON"))}</span>
+          <span>D = W × H + b</span>
+        </div>
+      </div>
+    `;
+    await waitAllImgs(el);
+  };
+})();
+</script>
+</body>
+</html>

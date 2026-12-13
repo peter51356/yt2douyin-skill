@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · 单车酒吧搞机社风 Real Hardware Stage (1080x1920)</title>
+<style>
+  :root {
+    --bg: #000000;
+    --nv: #6ab023;
+    --nv-bright: #76b900;
+    --nv-glow: rgba(118, 185, 0, 0.34);
+    --wechat-g: #95ec69;
+    --cyan: #38bdf8;
+    --ink: #ffffff;
+    --muted: #9ca3af;
+    --panel: #0d1013;
+    --border: #23282f;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "SimHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* Subtle top progress indicator strictly inside Douyin safe area */
+  .top-progress {
+    position: absolute;
+    left: 64px;
+    width: 868px;
+    top: 86px;
+    height: 4px;
+    display: flex;
+    gap: 8px;
+    z-index: 20;
+  }
+  .tp-seg {
+    flex: 1;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .tp-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--nv-bright);
+  }
+
+  /* Active Safe Stage (left: 64, width: 868 -> clears right 148px & bottom 315px) */
+  .scene-layer {
+    position: absolute;
+    left: 64px;
+    top: 126px;
+    width: 868px;
+    height: 1270px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 20px;
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity, transform;
+  }
+
+  /* Danche Signature Top Row: NVIDIA Green Tag + Right White Note */
+  .dc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    flex-shrink: 0;
+  }
+  .dc-green-tag {
+    display: inline-flex;
+    align-items: center;
+    background: var(--nv);
+    color: #ffffff;
+    font-size: 35px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    padding: 9px 22px;
+    border-radius: 10px;
+    box-shadow: 0 8px 26px rgba(106, 176, 35, 0.34);
+    white-space: nowrap;
+  }
+  .dc-right-note {
+    font-size: 23px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.80);
+    text-align: right;
+    letter-spacing: 0.02em;
+  }
+
+  /* Shared Real Media Framing (cleanly crops tiny top-left corner watermark off) */
+  .media-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #07090b;
+    border: 1.5px solid rgba(118, 185, 0, 0.45);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+  }
+  .media-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .crop-clean {
+    transform: scale(1.13);
+    transform-origin: 65% 60%;
+  }
+  .crop-pcb {
+    transform: scale(1.15);
+    transform-origin: 64% 58%;
+    filter: contrast(1.12) brightness(0.92);
+  }
+  .media-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.28) 0%, transparent 22%, transparent 72%, rgba(0,0,0,0.68) 100%),
+      radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,0.45) 100%);
+  }
+  .live-pill {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: rgba(8, 12, 10, 0.84);
+    border: 1px solid rgba(118, 185, 0, 0.62);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 800;
+    color: #d9f99d;
+    letter-spacing: 0.04em;
+  }
+  .live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--nv-bright);
+    box-shadow: 0 0 10px var(--nv-bright);
+  }
+  .live-cap {
+    position: absolute;
+    bottom: 12px;
+    right: 16px;
+    z-index: 4;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(0, 0, 0, 0.68);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  /* Scene 1: Real GPU Macro B-Roll + WeChat Buyer Q&A Bubbles */
+  .broll-hook {
+    width: 100%;
+    height: 300px;
+    flex-shrink: 0;
+  }
+  .chat-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+    padding: 4px 4px;
+  }
+  .bubble-row {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
+    will-change: opacity, transform;
+  }
+  .bubble-row.incoming { justify-content: flex-start; }
+  .bubble-row.outgoing { justify-content: flex-end; margin-top: 8px; }
+
+  .wx-bubble {
+    position: relative;
+    max-width: 760px;
+    padding: 16px 24px;
+    border-radius: 16px;
+    font-size: 31px;
+    font-weight: 800;
+    line-height: 1.32;
+    letter-spacing: 0.01em;
+  }
+  .bubble-row.incoming .wx-bubble {
+    background: #ffffff;
+    color: #111111;
+    border-top-left-radius: 6px;
+    margin-left: 14px;
+  }
+  .bubble-row.incoming .wx-bubble::before {
+    content: "";
+    position: absolute;
+    left: -13px;
+    top: 15px;
+    border-width: 9px 14px 9px 0;
+    border-style: solid;
+    border-color: transparent #ffffff transparent transparent;
+  }
+  .bubble-row.outgoing .wx-bubble {
+    background: var(--wechat-g);
+    color: #0b1208;
+    border-top-right-radius: 6px;
+    margin-right: 14px;
+    font-size: 33px;
+    font-weight: 900;
+    box-shadow: 0 10px 30px rgba(149, 236, 105, 0.28);
+  }
+  .bubble-row.outgoing .wx-bubble::after {
+    content: "";
+    position: absolute;
+    right: -13px;
+    top: 15px;
+    border-width: 9px 0 9px 14px;
+    border-style: solid;
+    border-color: transparent transparent transparent var(--wechat-g);
+  }
+  .chat-verdict {
+    margin-top: 6px;
+    padding: 16px 24px;
+    border-left: 6px solid var(--nv-bright);
+    background: rgba(118, 185, 0, 0.12);
+    font-size: 27px;
+    font-weight: 800;
+    color: #d9f99d;
+    line-height: 1.38;
+    border-radius: 0 10px 10px 0;
+  }
+
+  /* Scene 2: Real Exposed Dual-GPU PCB Teardown Photo + HUD Overlays + Real IR Die PiP */
+  .pcb-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+  }
+  .pcb-real-stage {
+    width: 100%;
+    height: 490px;
+    position: relative;
+  }
+  .pcb-hud-tag {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-radius: 12px;
+    background: rgba(7, 10, 12, 0.82);
+    backdrop-filter: blur(4px);
+  }
+  .pcb-hud-tag.hot {
+    top: 58px;
+    border: 1.5px solid rgba(118, 185, 0, 0.80);
+    border-left: 7px solid var(--nv-bright);
+  }
+  .pcb-hud-tag.cold {
+    bottom: 20px;
+    border: 1.5px solid rgba(56, 189, 248, 0.80);
+    border-left: 7px solid var(--cyan);
+  }
+  .hud-t-main {
+    font-size: 27px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+  .hud-t-badge {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 7px;
+    white-space: nowrap;
+  }
+  .pcb-hud-tag.hot .hud-t-badge { background: var(--nv); color: #fff; }
+  .pcb-hud-tag.cold .hud-t-badge { background: #0284c7; color: #fff; }
+
+  .pcb-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .pcb-mini-card {
+    background: #0b0e11;
+    border: 1.5px solid #242a30;
+    border-radius: 14px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pcb-mini-card.hot { border-top: 4px solid var(--nv-bright); }
+  .pcb-mini-card.cold { border-top: 4px solid var(--cyan); }
+  .pcb-mini-k {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--nv-bright);
+  }
+  .pcb-mini-card.cold .pcb-mini-k { color: var(--cyan); }
+  .pcb-mini-v {
+    font-size: 23px;
+    font-weight: 700;
+    color: #e5e7eb;
+    line-height: 1.4;
+  }
+
+  .pcb-formula-bar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: #0e1216;
+    border: 1.5px solid #283038;
+  }
+  .die-pip {
+    width: 176px;
+    height: 128px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(118, 185, 0, 0.55);
+    overflow: hidden;
+    position: relative;
+  }
+  .die-pip img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.18);
+  }
+  .die-pip-tag {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    background: rgba(0,0,0,0.82);
+    color: #d9f99d;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+  .pcb-formula-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .pcb-big-num {
+    font-family: var(--font-mono);
+    font-size: 56px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    white-space: nowrap;
+  }
+  .pcb-big-num span { color: var(--nv-bright); }
+  .pcb-big-sub {
+    font-size: 24px;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Scene 3: Real Dual GPU Photos PK + Real 30fps Live RTX 3080 nvidia-smi Video */
+  .pk-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .pk-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .gpu-col {
+    background: #0b0d0f;
+    border: 1.5px solid #24282f;
+    border-radius: 16px;
+    padding: 18px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+  }
+  .gpu-col.winner {
+    border: 2px solid var(--nv-bright);
+    background: linear-gradient(180deg, rgba(118, 185, 0, 0.14) 0%, #0b0d0f 52%);
+    box-shadow: 0 0 36px rgba(118, 185, 0, 0.18);
+  }
+  .gpu-photo-box {
+    width: 100%;
+    height: 174px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #2a3139;
+    background: #050608;
+    position: relative;
+  }
+  .gpu-col.winner .gpu-photo-box {
+    border-color: rgba(118, 185, 0, 0.65);
+  }
+  .gpu-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+    transform-origin: 60% 56%;
+  }
+  .gpu-photo-cap {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 5px;
+    background: rgba(0,0,0,0.78);
+    color: #cbd5e1;
+  }
+  .gpu-col.winner .gpu-photo-cap { color: #bef264; border: 1px solid rgba(118,185,0,0.5); }
+
+  .gpu-name {
+    font-size: 29px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+  .gpu-arch {
+    font-size: 20px;
+    font-weight: 700;
+    color: #9ca3af;
+    padding: 4px 12px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .gpu-col.winner .gpu-arch {
+    color: #d9f99d;
+    background: rgba(118, 185, 0, 0.22);
+  }
+  .gpu-price {
+    font-family: var(--font-mono);
+    font-size: 36px;
+    font-weight: 900;
+    color: #9ca3af;
+    letter-spacing: -0.02em;
+  }
+  .gpu-col.winner .gpu-price { color: #ffffff; }
+  .gpu-speed-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .gpu-speed {
+    font-family: var(--font-mono);
+    font-size: 72px;
+    font-weight: 900;
+    line-height: 0.98;
+    color: #9ca3af;
+    font-variant-numeric: tabular-nums;
+  }
+  .gpu-col.winner .gpu-speed {
+    color: var(--nv-bright);
+    text-shadow: 0 0 24px rgba(118, 185, 0, 0.42);
+  }
+  .gpu-unit {
+    font-size: 22px;
+    font-weight: 800;
+    color: #d1d5db;
+  }
+  .smi-broll-win {
+    width: 100%;
+    height: 306px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid rgba(118, 185, 0, 0.65);
+    background: #070a0b;
+    position: relative;
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+  }
+  .smi-broll-win img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pk-banner {
+    background: #101417;
+    border: 1.5px solid rgba(118, 185, 0, 0.45);
+    border-radius: 14px;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .pk-banner-left {
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .pk-banner-pill {
+    background: var(--nv);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 900;
+    padding: 7px 18px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  /* Scene 4: Real Telemetry + Teardown Dual Strip + Terminal + Rules + Slogan */
+  .chk-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+  .chk-media-row {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 16px;
+    height: 236px;
+  }
+  .dc-term {
+    background: #0c0f12;
+    border: 1.5px solid #262c34;
+    border-top: 5px solid var(--nv-bright);
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .dc-term-head {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: #9ca3af;
+    display: flex;
+    justify-content: space-between;
+  }
+  .dc-term-cmd {
+    font-family: var(--font-mono);
+    font-size: 25px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.38;
+    word-break: break-word;
+  }
+  .dc-term-cmd .p { color: var(--nv-bright); margin-right: 10px; }
+  .dc-cur {
+    display: inline-block;
+    width: 11px;
+    height: 24px;
+    background: var(--nv-bright);
+    vertical-align: -4px;
+    margin-left: 4px;
+  }
+  .dc-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .dc-rule-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: #0e1114;
+    border: 1px solid #22262c;
+    border-radius: 12px;
+    padding: 16px 22px;
+  }
+  .dc-rule-idx {
+    width: 44px;
+    height: 44px;
+    border-radius: 9px;
+    background: var(--nv);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dc-rule-txt {
+    font-size: 27px;
+    font-weight: 800;
+    color: #f3f4f6;
+    line-height: 1.32;
+  }
+  .dc-slogan {
+    padding: 20px 26px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(106, 176, 35, 0.24), rgba(106, 176, 35, 0.06));
+    border-left: 8px solid var(--nv-bright);
+    font-size: 35px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.34;
+  }
+  .dc-slogan span { color: #a3e635; }
+
+  /* Danche Unboxed Pure-White Bold Bottom-Center Subtitle (1:1 Match) */
+  .subtitle-zone {
+    position: absolute;
+    left: 64px;
+    width: 868px;
+    bottom: 356px;
+    z-index: 25;
+    pointer-events: none;
+    text-align: center;
+    min-height: 104px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #sub-text {
+    font-size: 40px;
+    font-weight: 900;
+    line-height: 1.34;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    text-shadow:
+      -2px -2px 0 #000,
+       2px -2px 0 #000,
+      -2px  2px 0 #000,
+       2px  2px 0 #000,
+       0    4px 16px rgba(0, 0, 0, 0.96);
+    max-width: 100%;
+  }
+
+  /* Cover Mode (Real Dual RTX Studio Photo + Pitch Black Hardware Cover, 3:4 Safe) */
+  #cover-mode {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    background: #000000;
+    overflow: hidden;
+  }
+  .cov-bg-die {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.16;
+    filter: contrast(1.25) saturate(0.4);
+  }
+  .cov-inner {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    top: 290px;
+    bottom: 306px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 36px 40px;
+    border: 2px solid #262e34;
+    border-top: 8px solid var(--nv-bright);
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 24%, rgba(118, 185, 0, 0.16) 0%, rgba(7, 9, 11, 0.94) 68%);
+  }
+  .cov-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cov-tag {
+    background: var(--nv);
+    color: #fff;
+    font-size: 31px;
+    font-weight: 900;
+    padding: 9px 22px;
+    border-radius: 10px;
+  }
+  .cov-photo-hero {
+    width: 100%;
+    height: 310px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid rgba(118, 185, 0, 0.58);
+    position: relative;
+    background: #000;
+  }
+  .cov-photo-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.13);
+    transform-origin: 62% 55%;
+  }
+  .cov-num {
+    font-family: var(--font-mono);
+    font-size: 98px;
+    font-weight: 900;
+    line-height: 0.95;
+    color: var(--nv-bright);
+    letter-spacing: -0.04em;
+    text-shadow: 0 0 36px rgba(118, 185, 0, 0.35);
+  }
+  .cov-headline {
+    font-size: 78px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+  .cov-headline span { color: #a3e635; }
+  .cov-sub {
+    font-size: 31px;
+    font-weight: 700;
+    color: #d1d5db;
+    line-height: 1.36;
+  }
+  .cov-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .cov-pill {
+    background: #111519;
+    border: 1.5px solid #262e36;
+    border-radius: 12px;
+    padding: 15px 8px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .cov-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    color: #9ca3af;
+    border-top: 1px solid #22262c;
+    padding-top: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="video-mode">
+    <div class="top-progress" id="progress-row"></div>
+    <div id="scenes-root"></div>
+    <div class="subtitle-zone"><div id="sub-text"></div></div>
+  </div>
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const EXPO = 1 - Math.pow(2, -10);
+  const easeOutExpo = u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * clamp(u))) / EXPO);
+  const easeOutBack = u => {
+    const x = clamp(u);
+    const c1 = 1.55, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+
+  let SPEC = null;
+  let SCENES = [];
+
+  function cleanText(s) {
+    return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖]/gu, "").trim();
+  }
+  function esc(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function mediaUrl(rel) {
+    const base = (SPEC && SPEC.media_base_url) ? SPEC.media_base_url.replace(/\/+$/, "") : "../assets/real_media";
+    return `${base}/${rel}`;
+  }
+  function brollFrameUrl(dirName, localT, total = 150, fps = 30, offset = 0) {
+    const idx = ((Math.floor(Math.max(0, localT) * fps) + offset) % total) + 1;
+    return mediaUrl(`${dirName}/f_${String(idx).padStart(3, "0")}.jpg`);
+  }
+  async function setImgAndDecode(imgEl, url) {
+    if (!imgEl || imgEl.dataset.cur === url) return;
+    imgEl.dataset.cur = url;
+    imgEl.src = url;
+    try { await imgEl.decode(); } catch (_) {}
+  }
+  async function waitAllImgs(root) {
+    const imgs = Array.from(root.querySelectorAll("img"));
+    await Promise.all(imgs.map(im => {
+      if (im.complete && im.naturalWidth > 0) return Promise.resolve();
+      return im.decode().catch(() => {});
+    }));
+  }
+
+  function buildSceneHtml(sc, idx) {
+    const tag = cleanText(sc.green_tag || sc.kicker || `第 ${idx + 1} 节`);
+    const note = cleanText(sc.right_note || (SPEC && SPEC.brand_badge) || "");
+    const header = `
+      <div class="dc-header">
+        <div class="dc-green-tag">${esc(tag)}</div>
+        <div class="dc-right-note">${esc(note)}</div>
+      </div>
+    `;
+
+    if (sc.type === "wechat_hook" || sc.type === "punch_split") {
+      const bubbles = sc.bubbles || [
+        cleanText(sc.myth || "老板，问了个做装机的哥们"),
+        cleanText(sc.badge || "他说跑大模型必须上旗舰卡"),
+      ];
+      const reply = cleanText(sc.reply || sc.hero || "实测直接反杀两倍多");
+      const verdict = cleanText(sc.verdict || "");
+      const inHtml = bubbles.map((b, bi) => `
+        <div class="bubble-row incoming" data-role="bubble" data-bi="${bi}">
+          <div class="wx-bubble">${esc(b)}</div>
+        </div>
+      `).join("");
+      return `
+        ${header}
+        <div class="media-frame broll-hook" data-role="broll-wrap">
+          <img data-broll="broll_gpu_macro" data-offset="0" class="crop-clean" src="${brollFrameUrl("broll_gpu_macro", 0)}" alt="RTX GPU Studio Macro" />
+          <div class="media-vignette"></div>
+          <div class="live-pill"><span class="live-dot"></span>实拍 B-ROLL · RTX 旗舰显卡</div>
+          <div class="live-cap">STUDIO MACRO · 30FPS</div>
+        </div>
+        <div class="chat-stage">
+          ${inHtml}
+          <div class="bubble-row outgoing" data-role="reply">
+            <div class="wx-bubble">${esc(reply)}</div>
+          </div>
+          ${verdict ? `<div class="chat-verdict" data-role="verdict">${esc(verdict)}</div>` : ""}
+        </div>
+      `;
+    }
+
+    if (sc.type === "pcb_anatomy" || sc.type === "versus_pill") {
+      const hotTitle = cleanText(sc.good_title || "3.8B 热专家核心");
+      const hotNote = cleanText(sc.good_note || "锁死 3080 20G 显存 · 命中率 99.6%");
+      const coldTitle = cleanText(sc.bad_title || "20.5B 隐藏词表权重");
+      const coldNote = cleanText(sc.bad_note || "直接卸载到 64G 内存 · 绕开显存墙");
+      const formula = sc.big_formula || "3.8B <span>+ 20.5B</span>";
+      const fSub = cleanText(sc.formula_sub || "拆开共 560 亿参数 · 必须冷热分流");
+      return `
+        ${header}
+        <div class="pcb-wrap">
+          <div class="media-frame pcb-real-stage" data-role="pcb-photo">
+            <img class="crop-pcb" src="${mediaUrl("titan_10.png")}" alt="Real Dual Exposed GPU PCB" />
+            <div class="media-vignette"></div>
+            <div class="live-pill"><span class="live-dot"></span>实拍拆解 · 双 GPU 裸板与显存颗粒</div>
+            <div class="pcb-hud-tag hot" data-role="pcb-hot">
+              <div class="hud-t-main">${esc(hotTitle)}</div>
+              <div class="hud-t-badge">${esc(sc.hot_badge || "VRAM 显存锁死")}</div>
+            </div>
+            <div class="pcb-hud-tag cold" data-role="pcb-cold">
+              <div class="hud-t-main">${esc(coldTitle)}</div>
+              <div class="hud-t-badge">${esc(sc.cold_badge || "DDR5 内存卸载")}</div>
+            </div>
+          </div>
+          <div class="pcb-info-grid">
+            <div class="pcb-mini-card hot" data-role="pcb-hot">
+              <div class="pcb-mini-k">${esc(sc.hot_die || "GA102 · 3.8B HOT MOE")}</div>
+              <div class="pcb-mini-v">${esc(hotNote)}</div>
+            </div>
+            <div class="pcb-mini-card cold" data-role="pcb-cold">
+              <div class="pcb-mini-k">${esc(sc.cold_die || "20.5B N-GRAM TABLE")}</div>
+              <div class="pcb-mini-v">${esc(coldNote)}</div>
+            </div>
+          </div>
+          <div class="pcb-formula-bar" data-role="pcb-formula">
+            <div class="die-pip">
+              <img src="${mediaUrl("ad102_die_ir.jpg")}" alt="Real AD102 IR Silicon Die" />
+              <div class="die-pip-tag">IR SILICON DIE</div>
+            </div>
+            <div class="pcb-formula-right">
+              <div class="pcb-big-num">${formula}</div>
+              <div class="pcb-big-sub">${esc(fSub)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (sc.type === "gpu_pk" || sc.type === "speed_gauges") {
+      const g = sc.gauges || [];
+      const leftName = cleanText(sc.left_gpu || "RTX 4090 24G");
+      const rightName = cleanText(sc.right_gpu || "外接 RTX 3080 20G");
+      const leftArch = cleanText(sc.left_arch || "传统全塞显存");
+      const rightArch = cleanText(sc.right_arch || "Strata 冷热分流");
+      const leftPrice = cleanText(sc.left_price || "¥16,XXX");
+      const rightPrice = cleanText(sc.right_price || "¥3,XXX");
+      const leftVal = Number(sc.left_val != null ? sc.left_val : (g[0] && g[0].value) || 90);
+      const rightVal = Number(sc.right_val != null ? sc.right_val : (g[1] && g[1].value) || 220);
+      const unit = cleanText(sc.speed_unit || "tok/s");
+      const bannerTxt = cleanText(sc.banner_text || "吃字峰值 3,712 tok/s · 显存命中 99.6%");
+      const bannerPill = cleanText(sc.banner_pill || "+144% 反杀");
+      return `
+        ${header}
+        <div class="pk-wrap">
+          <div class="pk-grid">
+            <div class="gpu-col" data-role="pk-left">
+              <div class="gpu-photo-box">
+                <img src="${mediaUrl("rtx4090_fe.png")}" alt="Real RTX 4090 Studio Photo" />
+                <div class="gpu-photo-cap">REAL · 4090 FE</div>
+              </div>
+              <div class="gpu-name">${esc(leftName)}</div>
+              <div class="gpu-arch">${esc(leftArch)}</div>
+              <div class="gpu-price">${esc(leftPrice)}</div>
+              <div class="gpu-speed-row">
+                <div class="gpu-speed" data-role="pk-num" data-val="${leftVal}">0</div>
+                <div class="gpu-unit">${esc(unit)}</div>
+              </div>
+            </div>
+            <div class="gpu-col winner" data-role="pk-right">
+              <div class="gpu-photo-box">
+                <img src="${mediaUrl("rtx_3090_4090_cmp.jpg")}" alt="Real RTX 30/40 Hardware" />
+                <div class="gpu-photo-cap">REAL · 3080 20G</div>
+              </div>
+              <div class="gpu-name">${esc(rightName)}</div>
+              <div class="gpu-arch">${esc(rightArch)}</div>
+              <div class="gpu-price">${esc(rightPrice)}</div>
+              <div class="gpu-speed-row">
+                <div class="gpu-speed" data-role="pk-num" data-val="${rightVal}">0</div>
+                <div class="gpu-unit">${esc(unit)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="smi-broll-win" data-role="broll-wrap">
+            <img data-broll="broll_nvidia_smi_live" data-offset="15" src="${brollFrameUrl("broll_nvidia_smi_live", 0, 150, 30, 15)}" alt="Live Host RTX 3080 20GB nvidia-smi" />
+          </div>
+          <div class="pk-banner" data-role="pk-banner">
+            <div class="pk-banner-left">${esc(bannerTxt)}</div>
+            <div class="pk-banner-pill">${esc(bannerPill)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* checklist_cta / clean_cmd */
+    const rules = sc.rules || [
+      "关掉未适配报错的旧版 DFlash2",
+      "开启原生 --mtp-q4 all --spec 5 加速",
+      "显存热专家命中率实测稳锁 99.6%",
+    ];
+    const rulesHtml = rules.map((r, ri) => `
+      <div class="dc-rule-row" data-role="rule-row" data-ri="${ri}">
+        <div class="dc-rule-idx">0${ri + 1}</div>
+        <div class="dc-rule-txt">${esc(cleanText(r))}</div>
+      </div>
+    `).join("");
+    return `
+      ${header}
+      <div class="chk-wrap">
+        <div class="chk-media-row">
+          <div class="media-frame">
+            <img data-broll="broll_nvidia_smi_live" data-offset="65" src="${brollFrameUrl("broll_nvidia_smi_live", 0, 150, 30, 65)}" alt="Live Host RTX 3080 Telemetry" />
+          </div>
+          <div class="media-frame">
+            <img class="crop-clean" src="${mediaUrl("titan_09.png")}" alt="Real GPU PCB Bench Teardown" />
+            <div class="media-vignette"></div>
+            <div class="live-cap">实拍板卡</div>
+          </div>
+        </div>
+        <div class="dc-term" data-role="term">
+          <div class="dc-term-head">
+            <span>${esc(sc.terminal_title || "STRATA 0.1.75 · PORT 8084")}</span>
+            <span>LIVE COMMAND</span>
+          </div>
+          <div class="dc-term-cmd">
+            <span class="p">$</span><span data-role="typed" data-full="${esc(sc.command || "")}"></span><span class="dc-cur" data-role="cur"></span>
+          </div>
+        </div>
+        <div class="dc-rules">${rulesHtml}</div>
+        ${sc.cta ? `<div class="dc-slogan" data-role="slogan">${sc.cta}</div>` : ""}
+      </div>
+    `;
+  }
+
+  window.__loadSpec = async function(spec) {
+    SPEC = spec;
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    const scenes = spec.scenes || [];
+    document.getElementById("progress-row").innerHTML = scenes.map((_, i) =>
+      `<div class="tp-seg"><div class="tp-fill" id="tp-${i}"></div></div>`
+    ).join("");
+    const root = document.getElementById("scenes-root");
+    root.innerHTML = "";
+    SCENES = [];
+    scenes.forEach((sc, i) => {
+      const div = document.createElement("div");
+      div.className = "scene-layer";
+      div.innerHTML = buildSceneHtml(sc, i);
+      root.appendChild(div);
+      SCENES.push({ el: div, sc, idx: i });
+    });
+    await waitAllImgs(root);
+  };
+
+  window.__seek = async function(t) {
+    if (!SPEC || !SCENES.length) return;
+    let activeIdx = SCENES.length - 1;
+    for (let i = 0; i < SCENES.length; i++) {
+      if (t < SCENES[i].sc.end) { activeIdx = i; break; }
+    }
+    const imgTasks = [];
+    SCENES.forEach(({ el, sc, idx }) => {
+      const fill = document.getElementById(`tp-${idx}`);
+      const dur = Math.max(0.1, sc.end - sc.start);
+      if (fill) {
+        if (idx < activeIdx) fill.style.width = "100%";
+        else if (idx > activeIdx) fill.style.width = "0%";
+        else fill.style.width = `${(clamp((t - sc.start) / dur) * 100).toFixed(1)}%`;
+      }
+      if (idx !== activeIdx) {
+        el.style.visibility = "hidden";
+        el.style.opacity = "0";
+        return;
+      }
+      el.style.visibility = "visible";
+      const lt = Math.max(0, t - sc.start);
+      el.style.opacity = clamp(lt / 0.14, 0, 1).toFixed(3);
+
+      /* Update deterministic 30fps real video B-roll frames */
+      el.querySelectorAll("img[data-broll]").forEach(img => {
+        const dir = img.getAttribute("data-broll");
+        const off = parseInt(img.getAttribute("data-offset") || "0", 10);
+        imgTasks.push(setImgAndDecode(img, brollFrameUrl(dir, lt, 150, 30, off)));
+      });
+
+      /* Subtle Ken Burns motion on real dual-PCB photo */
+      const pcbImg = el.querySelector(".pcb-real-stage img");
+      if (pcbImg) {
+        const sck = 1.15 + 0.05 * clamp(lt / Math.max(1, dur));
+        pcbImg.style.transform = `scale(${sck.toFixed(4)})`;
+      }
+
+      /* Animate WeChat bubbles */
+      el.querySelectorAll('[data-role="bubble"]').forEach(bEl => {
+        const bi = parseInt(bEl.getAttribute("data-bi") || "0", 10);
+        const p = easeOutBack(seg(lt, 0.04 + bi * 0.46, 0.34 + bi * 0.46));
+        const op = clamp(seg(lt, 0.04 + bi * 0.46, 0.22 + bi * 0.46), 0, 1);
+        bEl.style.opacity = op.toFixed(3);
+        bEl.style.transform = `translate3d(${((1 - p) * -26).toFixed(1)}px, ${((1 - p) * 12).toFixed(1)}px, 0) scale(${(0.93 + 0.07 * p).toFixed(3)})`;
+      });
+      const rep = el.querySelector('[data-role="reply"]');
+      if (rep) {
+        const p = easeOutBack(seg(lt, 1.95, 2.34));
+        rep.style.opacity = clamp(seg(lt, 1.95, 2.15), 0, 1).toFixed(3);
+        rep.style.transform = `translate3d(${((1 - p) * 28).toFixed(1)}px, 0, 0) scale(${(0.92 + 0.08 * p).toFixed(3)})`;
+      }
+      const verd = el.querySelector('[data-role="verdict"]');
+      if (verd) {
+        const p = easeOutExpo(seg(lt, 2.45, 2.95));
+        verd.style.opacity = p.toFixed(3);
+        verd.style.transform = `translate3d(0, ${((1 - p) * 18).toFixed(1)}px, 0)`;
+      }
+
+      /* Animate PCB HUD tags & formula */
+      el.querySelectorAll('[data-role="pcb-hot"]').forEach(pHot => {
+        const p = easeOutExpo(seg(lt, 0.08, 0.50));
+        pHot.style.opacity = p.toFixed(3);
+        pHot.style.transform = `translate3d(0, ${((1 - p) * 20).toFixed(1)}px, 0)`;
+      });
+      el.querySelectorAll('[data-role="pcb-cold"]').forEach(pCold => {
+        const p = easeOutExpo(seg(lt, 0.52, 0.98));
+        pCold.style.opacity = p.toFixed(3);
+        pCold.style.transform = `translate3d(0, ${((1 - p) * 20).toFixed(1)}px, 0)`;
+      });
+      const pForm = el.querySelector('[data-role="pcb-formula"]');
+      if (pForm) {
+        const p = easeOutExpo(seg(lt, 1.05, 1.55));
+        pForm.style.opacity = p.toFixed(3);
+        pForm.style.transform = `translate3d(0, ${((1 - p) * 18).toFixed(1)}px, 0)`;
+      }
+
+      /* Animate Dual GPU PK */
+      const pkL = el.querySelector('[data-role="pk-left"]');
+      const pkR = el.querySelector('[data-role="pk-right"]');
+      const pkB = el.querySelector('[data-role="pk-banner"]');
+      if (pkL) {
+        const p = easeOutExpo(seg(lt, 0.04, 0.44));
+        pkL.style.opacity = p.toFixed(3);
+        pkL.style.transform = `translate3d(${((1 - p) * -22).toFixed(1)}px, 0, 0)`;
+      }
+      if (pkR) {
+        const p = easeOutExpo(seg(lt, 0.30, 0.74));
+        pkR.style.opacity = p.toFixed(3);
+        pkR.style.transform = `translate3d(${((1 - p) * 22).toFixed(1)}px, 0, 0)`;
+      }
+      el.querySelectorAll('[data-role="pk-num"]').forEach((nEl, ni) => {
+        const target = parseFloat(nEl.getAttribute("data-val") || "0");
+        const p = easeOutExpo(seg(lt, 0.25 + ni * 0.32, 1.10 + ni * 0.32));
+        nEl.textContent = String(Math.round(target * p));
+      });
+      if (pkB) {
+        const p = easeOutExpo(seg(lt, 1.10, 1.58));
+        pkB.style.opacity = p.toFixed(3);
+        pkB.style.transform = `translate3d(0, ${((1 - p) * 16).toFixed(1)}px, 0)`;
+      }
+
+      /* Animate Checklist + Terminal */
+      const typed = el.querySelector('[data-role="typed"]');
+      if (typed) {
+        const full = typed.getAttribute("data-full") || "";
+        const c = Math.floor(clamp((lt - 0.10) / Math.min(1.2, dur * 0.28), 0, 1) * full.length);
+        typed.textContent = full.slice(0, c);
+      }
+      const cur = el.querySelector('[data-role="cur"]');
+      if (cur) cur.style.opacity = Math.floor(t * 3.0) % 2 === 0 ? "1" : "0.15";
+      el.querySelectorAll('[data-role="rule-row"]').forEach(rEl => {
+        const ri = parseInt(rEl.getAttribute("data-ri") || "0", 10);
+        const p = easeOutExpo(seg(lt, 0.22 + ri * 0.34, 0.62 + ri * 0.34));
+        rEl.style.opacity = p.toFixed(3);
+        rEl.style.transform = `translate3d(${((1 - p) * -20).toFixed(1)}px, 0, 0)`;
+      });
+      const slo = el.querySelector('[data-role="slogan"]');
+      if (slo) {
+        const p = easeOutExpo(seg(lt, 1.25, 1.75));
+        slo.style.opacity = p.toFixed(3);
+        slo.style.transform = `translate3d(0, ${((1 - p) * 18).toFixed(1)}px, 0)`;
+      }
+    });
+
+    if (imgTasks.length) await Promise.all(imgTasks);
+
+    /* Unboxed Pure-White Bold Subtitle */
+    const subEl = document.getElementById("sub-text");
+    const subs = SCENES[activeIdx].sc.subtitles || [];
+    let curSub = null;
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) { curSub = subs[i]; break; }
+    }
+    subEl.textContent = curSub ? cleanText(curSub.text) : "";
+  };
+
+  window.__renderCover = async function() {
+    if (!SPEC || !SPEC.cover) return;
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const el = document.getElementById("cover-mode");
+    el.style.display = "block";
+    const pills = (c.pills || []).slice(0, 3).map(p => `<div class="cov-pill">${esc(cleanText(p))}</div>`).join("");
+    el.innerHTML = `
+      <img class="cov-bg-die" src="${mediaUrl("ad102_die_ir.jpg")}" alt="" />
+      <div class="cov-inner">
+        <div class="cov-top">
+          <div class="cov-tag">${esc(cleanText(c.tag || "硬核实测"))}</div>
+          <div style="font-family:var(--font-mono);font-size:21px;color:#9ca3af;">LOCAL AI · 2026</div>
+        </div>
+        <div class="cov-photo-hero">
+          <img src="${mediaUrl("rtx4090_gk03.png")}" alt="Real RTX Dual Card Studio Photo" />
+          <div class="media-vignette"></div>
+          <div class="live-pill"><span class="live-dot"></span>实拍对比 · RTX 硬件真机</div>
+        </div>
+        <div class="cov-num">${esc(cleanText(c.kicker_num || "220 tok/s"))}</div>
+        <div class="cov-headline">${c.headline_html || esc(cleanText(c.headline || ""))}</div>
+        <div class="cov-sub">${esc(cleanText(c.subtitle || ""))}</div>
+        <div class="cov-pills">${pills}</div>
+        <div class="cov-foot">
+          <span>${esc(cleanText(c.footer || "RTX 3080 20G · STRATA"))}</span>
+          <span>9:16 实测拆解</span>
+        </div>
+      </div>
+    `;
+    await waitAllImgs(el);
+  };
+})();
+</script>
+</body>
+</html>

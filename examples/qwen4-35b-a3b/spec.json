@@ -1,0 +1,92 @@
+{
+  "topic": "Qwen4-35B 隐藏 560 亿词表揭秘 × 老 3080 反杀油管 4090",
+  "brand_badge": "8745H + 外接 3080 20G (6.6G 小水管)",
+  "voice": "clone:auto",
+  "rate": "+14%",
+  "pitch": "+0Hz",
+  "sfx": false,
+  "squeeze_pauses": true,
+  "cover": {
+    "tag": "油管 12 万播实测反杀",
+    "kicker_num": "90 → 220",
+    "headline_html": "老 3080 反杀 <span style=\"color:#22d3ee\">4090</span>",
+    "subtitle": "揭秘千问4 隐藏的 560 亿词表",
+    "pills": ["油管4090: 90", "我3080: 220", "56B冷热分流"],
+    "footer": "eGPU 3080 20G (6.6G) · STRATA 0.1.75"
+  },
+  "publish": {
+    "title": "油管老外拿4090跑千问4才90字/秒？拆开隐藏的560亿词表，我用3080反杀到220！",
+    "hashtags": ["#Qwen4", "#千问4", "#Strata", "#本地大模型", "#显卡实测", "#AI信息差"],
+    "pinned_comment": "很多人不知道千问4-35B拆开其实是56B（35B MoE + 20.5B N-gram词表）。用 Strata 把3.8B热脑锁显存、20.5B词表放内存，8745H+外接3080 20G（6.6G带宽）实测吃字3712、吐字中位124/峰值220，8084启动参数留这了。"
+  },
+  "youtube": {
+    "title": "My $400 eGPU 3080 Beats RTX 4090 on Qwen4-35B (90 vs 220 tok/s Secret) #Shorts",
+    "description": "Viral YouTube benchmarks show RTX 4090 hitting ~90 tok/s on Alibaba Qwen4-35B-A3B. Here is the 56B secret nobody explains: Qwen4-35B packs a hidden 20.5B Per-Layer N-gram (PLE) table on top of 35B MoE (3.8B active).\n\nUsing Strata v0.1.75 on an AMD 8745H + 64GB RAM + eGPU RTX 3080 20GB (6.6 GB/s PCIe link) to keep the 3.8B hot experts in VRAM (99.6% hit rate) and offload the cold 20.5B table to RAM:\n- Prefill Peak: 3,712.8 tok/s (79K tokens in 21.3s)\n- Decode Median: 124.3 tok/s | Peak: 220.0 tok/s (2.4x faster than 4090 Unsloth 90 tok/s)\n\nCommand:\nstrata --serve --pack smx3_xl --kv int8 --mtp-q4 all --spec 5\n\n#Qwen4 #Strata #LocalLLM #RTX3080 #RTX4090 #Shorts",
+    "tags": ["Qwen4", "Qwen4-35B", "Strata", "Local LLM", "RTX 3080", "RTX 4090", "PLE", "Shorts"],
+    "privacy": "unlisted"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "punch_split",
+      "kicker": "01 · 油管 12 万播实测对比",
+      "myth": "❌ 油管 RTX 4090 实测：仅 90 tok/s",
+      "hero": "220 tok/s",
+      "badge": "我外接老 3080 20G 直接反杀 2.4 倍",
+      "narration": "油管刚火的实测看了吗？老外拿一万六的 4090 跑千问4，每秒才 90 个字。",
+      "tts_text": "油管刚火的实测看了吗？老外拿一万六的四零九零跑千问四，每秒才九十个字。",
+      "highlights": ["4090", "千问4", "90"]
+    },
+    {
+      "id": "secret",
+      "type": "versus_pill",
+      "kicker": "02 · 全网没讲透的 560 亿秘密",
+      "bad_title": "❌ 传统硬塞 560 亿总权重",
+      "bad_note": "暗藏 205 亿死记硬背词表 · 挤爆显存",
+      "good_title": "✅ Strata 冷热彻底分家",
+      "good_note": "38 亿热脑锁显存 · 205 亿词表扔内存",
+      "narration": "全网都没说透：它表面叫 35B，拆开其实是 560 亿，藏了 205 亿死记硬背词表，硬塞显存必卡。",
+      "tts_text": "全网都没说透，它表面叫三十五B，拆开其实是五百六十亿，藏了两百零五亿死记硬背词表，硬塞显存必卡。",
+      "highlights": ["35B", "560 亿", "205 亿"]
+    },
+    {
+      "id": "speeds",
+      "type": "speed_gauges",
+      "kicker": "03 · 6.6G 小水管真机反杀",
+      "gauges": [
+        {
+          "label": "PREFILL 吞字峰值 (tok/s)",
+          "value": 3712,
+          "suffix": "",
+          "sub": "8 万字仅 21 秒 · 显存命中 99.6%"
+        },
+        {
+          "label": "DECODE 吐字反杀 (tok/s)",
+          "value": 220,
+          "prefix": "90 → ",
+          "suffix": "",
+          "sub": "老 3080 日常中位 124.3 · 完胜 4090",
+          "green": true
+        }
+      ],
+      "narration": "我用 Strata 把词表扔内存、只锁热脑进老 3080：小水管照样吃字 3712，吐字飙到 220，反杀 4090 两倍多。",
+      "tts_text": "我用 Strata 把词表扔内存，只锁热脑进老三零八零，小水管照样吃字三千七，吐字飙到二百二十，反杀四零九零两倍多。",
+      "highlights": ["Strata", "3712", "220", "两倍多"]
+    },
+    {
+      "id": "cmd",
+      "type": "clean_cmd",
+      "kicker": "04 · 三千块旧卡白嫖满血",
+      "terminal_title": "strata 0.1.75 · 56B split-memory",
+      "command": "strata --serve --pack smx3_xl --kv int8 --mtp-q4 all --spec 5",
+      "outputs": [
+        "<span class=\"ok\">[YT-4090]</span> Unsloth 4-bit: ~90 tok/s",
+        "<span class=\"ok\">[MY-3080]</span> Strata Split: 124~220 tok/s (99.6% Hit)"
+      ],
+      "cta": "三千块旧卡反杀 4090 · <span>完整参数在评论区</span>",
+      "narration": "三千块旧卡直接白嫖满血编程模型，这套冷热分流命令放评论区了。",
+      "tts_text": "三千块旧卡直接白嫖满血编程模型，这套冷热分流命令放评论区了。",
+      "highlights": ["三千块", "评论区"]
+    }
+  ]
+}

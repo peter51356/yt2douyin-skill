@@ -1,0 +1,117 @@
+{
+  "topic": "当大模型学会沉默 · 前 OpenAI 核心研究员删掉 AI 语言 (TypeSafe Jev)",
+  "brand_badge": "KODAK DUSK · AI CINEMA POEM",
+  "look": "cinema_poem",
+  "bgm": "cello_poem",
+  "bgm_start_sec": 13.955,
+  "intro_pad_sec": 1.15,
+  "pause_sec": 0.52,
+  "outro_pad_sec": 1.85,
+  "voice": "clone:auto",
+  "rate": "+4%",
+  "pitch": "+0Hz",
+  "sfx": false,
+  "squeeze_pauses": true,
+  "cover": {
+    "tag": "A FILM ON SILENT INTELLIGENCE",
+    "kicker_num": "70 ms",
+    "headline_html": "当大模型<br/><span>学会沉默</span>",
+    "subtitle": "前 OpenAI 研究员删掉了 AI 的语言",
+    "pills": [
+      "70ms 直觉脉冲",
+      "快出 100 倍",
+      "0.0% 格式崩坏"
+    ],
+    "footer": "TYPESAFE AI · JEV · KODAK DUSK EDITION"
+  },
+  "publish": {
+    "title": "当年教会机器说话的人，亲手删掉了它的语言。当大模型学会沉默，智能才真正开始干活",
+    "hashtags": [
+      "#AI前沿",
+      "#OpenAI",
+      "#TypeSafeAI",
+      "#Jev",
+      "#智能体",
+      "#深度思考"
+    ],
+    "pinned_comment": "主角是前 OpenAI 研究员、RLHF / InstructGPT 共同作者 Diogo Almeida 发布的新物种 TypeSafe Jev：剥离所有自由文本生成，只并行输出强类型判断与校准概率——单次推理约 70ms、快出百倍、0% 格式崩溃。配乐：《Heartbreaking》"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "punch_split",
+      "kicker": "ACT I  ·  THE SILENCE",
+      "myth": "我们总以为，智能就是让机器像人一样滔滔不绝",
+      "hero": "删掉语言",
+      "en_epigraph": "He taught machines to speak — then took their words away.",
+      "badge": "前 OpenAI 核心研究员 · TypeSafe Jev",
+      "narration": "当年教会 ChatGPT 开口说话的前 OpenAI 研究员，最近做了一个新模型。第一步，竟然是把它的语言功能彻底删了。",
+      "tts_text": "当年教会 ChatGPT 开口说话的前 OpenAI 研究员，最近做了一个新模型。第一步，竟然是把它的语言功能彻底删了。",
+      "en_subtitles": [
+        "The ex-OpenAI researcher who once taught ChatGPT to speak",
+        "built a new model — and first erased its ability to talk."
+      ]
+    },
+    {
+      "id": "why",
+      "type": "versus_pill",
+      "kicker": "ACT II  ·  NOISE VS INTUITION",
+      "bad_title": "喧嚣的逐字寒暄",
+      "bad_note": "九成算力耗在客套废话 · 脆弱的格式随时崩塌",
+      "good_title": "TypeSafe · Jev 沉默直觉",
+      "good_note": "一个字都不聊 · 只在一瞬间给出是与否和概率",
+      "narration": "机器与机器协作的时候，其实根本不需要寒暄。Jev 一个字都不会聊，只在一瞬间给出是或否、分类与置信度。",
+      "tts_text": "机器与机器协作的时候，其实根本不需要寒暄。Jev 一个字都不会聊，只在一瞬间给出是或否、分类与置信度。",
+      "en_subtitles": [
+        "When machines work together, small talk is only noise.",
+        "Jev utters not a word — only yes, no, and calibrated probability."
+      ]
+    },
+    {
+      "id": "bench",
+      "type": "speed_gauges",
+      "kicker": "ACT III  ·  70 MILLISECONDS",
+      "gauges": [
+        {
+          "label": "DECISION LATENCY · 单次前向直觉延迟",
+          "value": 70,
+          "suffix": " ms",
+          "sub": "比传统逐字生成快出百倍 · 一念即达",
+          "green": true
+        },
+        {
+          "label": "SCHEMA FAILURE · 结构化格式崩溃率",
+          "value": 0,
+          "suffix": ".0 %",
+          "sub": "强类型物理锁死 · 输出零 Token 成本",
+          "green": false
+        }
+      ],
+      "narration": "剥离所有客套废话之后，一次判断只要七十毫秒，比传统模型快出一百倍，格式报错率直接归零。",
+      "tts_text": "剥离所有客套废话之后，一次判断只要七十毫秒，比传统模型快出一百倍，格式报错率直接归零。",
+      "en_subtitles": [
+        "Stripped of all prose, a single decision takes seventy milliseconds —",
+        "a hundred times faster, with zero structural failure."
+      ]
+    },
+    {
+      "id": "router",
+      "type": "clean_cmd",
+      "kicker": "ACT IV  ·  WHEN SILENCE WORKS",
+      "terminal_title": "typesafe-ai · jev · system-1 intuition",
+      "command": "res = jev.decide(trace, schema=RouteAction)",
+      "outputs": [
+        "<span class=\"ok\">DECISION</span>  RouteAction.APPROVE   (p = 0.994)",
+        "<span class=\"ok\">SILENCE </span>  72 ms  ·  0 prose tokens generated"
+      ],
+      "cta": "聊天归聊天，<span>干活归干活</span>",
+      "en_epigraph": "When models learn silence, intelligence begins to work.",
+      "narration": "聊天归聊天，干活归干活。当大模型学会沉默，智能才真正开始干活。",
+      "tts_text": "聊天归聊天，干活归干活。当大模型学会沉默，智能才真正开始干活。",
+      "en_subtitles": [
+        "Leave conversation to chat — and work to silence.",
+        "When models stop performing speech, intelligence begins to work."
+      ]
+    }
+  ]
+}

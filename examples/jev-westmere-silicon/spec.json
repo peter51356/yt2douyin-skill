@@ -1,0 +1,97 @@
+{
+  "topic": "【硅芯解骇】当大模型删掉语言 · TypeSafe Jev 架构解析 (冷月风)",
+  "brand_badge": "SYSTEM-1 ARCHITECTURE DECODE",
+  "look": "silicon_decode",
+  "voice": "clone:auto",
+  "rate": "+6%",
+  "pitch": "+0Hz",
+  "sfx": false,
+  "squeeze_pauses": true,
+  "intro_pad_sec": 0.35,
+  "pause_sec": 0.28,
+  "outro_pad_sec": 0.80,
+  "cover": {
+    "tag": "硅芯解骇 · ARCHITECTURE",
+    "kicker_num": "70 ms",
+    "headline_html": "删掉语言的<br/><span>AI 架构奇点</span>",
+    "subtitle": "前 OpenAI 核心研究员做的无语言直觉模型",
+    "pills": [
+      "单次前向 70ms",
+      "100× 吞吐跃迁",
+      "0.0% 格式崩坏"
+    ],
+    "footer": "TYPESAFE AI · JEV · SILICON DECODE"
+  },
+  "publish": {
+    "title": "【硅芯解骇】当年教ChatGPT说话的前OpenAI研究员，新架构第一步竟把「语言」彻底删了？",
+    "hashtags": [
+      "#硅芯解骇",
+      "#AI架构",
+      "#OpenAI",
+      "#TypeSafeAI",
+      "#Jev",
+      "#深度学习"
+    ],
+    "pinned_comment": "本期解构前 OpenAI 研究员、RLHF 共同作者 Diogo Almeida 推出的 TypeSafe Jev：砍掉低效的自回归文本采样循环，直接以单次矩阵前向输出强类型逻辑分布，实测 70ms 延迟、100 倍加速、0.0% JSON 格式崩溃。"
+  },
+  "scenes": [
+    {
+      "id": "chronicle",
+      "type": "chronicle_3d",
+      "section_title": "架构原点",
+      "year": "2026",
+      "hero": "删掉语言",
+      "badge": "前 OpenAI 研究员 · TypeSafe Jev",
+      "myth": "从 2017 年 Tensor Core 点燃深度学习算力，到今天，语言本身反而成了 Agent 决策的最大瓶颈",
+      "narration": "当年教会 ChatGPT 开口说话的前 OpenAI 核心研究员，最近推出了一套反常识的新架构。他做的第一步，竟然是把大模型的语言生成彻底删掉。",
+      "tts_text": "当年教会ChatGPT开口说话的前OpenAI核心研究员，最近推出了一套反常识的新架构。他做的第一步，竟然是把大模型的语言生成彻底删掉。"
+    },
+    {
+      "id": "duel",
+      "type": "hardware_duel",
+      "section_title": "双范式架构对照",
+      "bad_title": "传统自回归大模型",
+      "left_metric": "~7,000 ms",
+      "bad_note": "逐字串行吐自然语言 · 九成算力浪费在客套与脆弱 JSON 拼接",
+      "good_title": "TypeSafe · Jev",
+      "right_metric": "70 ms",
+      "good_note": "彻底关闭文本采样 · 单次前向直接吐出强类型分类与校准概率",
+      "narration": "原因非常硬核：机器跑自动化路由，根本不需要模型逐字寒暄。Jev 直接关闭自然语言输出，只在一瞬间给出是或否、分类与精确置信度。",
+      "tts_text": "原因非常硬核，机器跑自动化路由，根本不需要模型逐字寒暄。Jev直接关闭自然语言输出，只在一瞬间给出是或否、分类与精确置信度。"
+    },
+    {
+      "id": "matrix",
+      "type": "matrix_mac",
+      "section_title": "单次矩阵前向演算",
+      "gauges": [
+        {
+          "label": "END-TO-END 延迟",
+          "value": 70,
+          "suffix": " ms",
+          "sub": "单次并行矩阵乘加 · 提速 100 倍"
+        },
+        {
+          "label": "SCHEMA 格式崩溃",
+          "value": 0,
+          "suffix": ".0%",
+          "sub": "物理级强类型锁死 · 输出零费用"
+        }
+      ],
+      "narration": "从底层矩阵运算看，它把上百轮串行自回归压缩成一次并行张量乘加。延迟压进七十毫秒，比传统模型快出一百倍，格式报错率直接归零。",
+      "tts_text": "从底层矩阵运算看，它把上百轮串行自回归压缩成一次并行张量乘加。延迟压进七十毫秒，比传统模型快出一百倍，格式报错率直接归零。"
+    },
+    {
+      "id": "die",
+      "type": "die_anatomy",
+      "section_title": "系统一 · 直觉核心",
+      "command": "res = jev.decide(trace, schema=RouteAction)",
+      "outputs": [
+        "<span class=\"ok\">[DECISION]</span> RouteAction.APPROVE   (p = 0.994)",
+        "<span class=\"ok\">[SILICON] </span> 72 ms · 0 prose tokens · $0.00 output"
+      ],
+      "cta": "聊天归聊天，算力归算力 · <span>无语言直觉核心</span>才是 Agent 的下一站",
+      "narration": "聊天归聊天，算力归算力。当底层架构不再表演说话，这种纯直觉的沉默核心，或许才是智能体真正的下一站。",
+      "tts_text": "聊天归聊天，算力归算力。当底层架构不再表演说话，这种纯直觉的沉默核心，或许才是智能体真正的下一站。"
+    }
+  ]
+}

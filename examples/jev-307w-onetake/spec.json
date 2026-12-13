@@ -1,0 +1,127 @@
+{
+  "topic": "前 OpenAI 核心研究员删掉大模型语言 (TypeSafe Jev)",
+  "brand_badge": "YOUTUBE 307万播 · 抖音0覆盖信息差",
+  "look": "tabletop",
+  "voice": "clone:auto",
+  "rate": "+14%",
+  "pitch": "+0Hz",
+  "sfx": false,
+  "squeeze_pauses": true,
+  "cover": {
+    "tag": "油管 307 万播 · 抖音 0 覆盖",
+    "kicker_num": "70 ms",
+    "headline_html": "把大模型<br/><span>「语言」</span>删了",
+    "subtitle": "前 OpenAI 核心研究员的反常识新物种",
+    "pills": [
+      "快 100 倍",
+      "输出 0 费用",
+      "0% 格式崩坏"
+    ],
+    "footer": "TYPESAFE AI · JEV · SYSTEM-1"
+  },
+  "publish": {
+    "title": "油管307万播猛料！当年教ChatGPT说话的前OpenAI大神，新做模型第一步竟把「语言」删了",
+    "hashtags": [
+      "#AI前沿",
+      "#OpenAI",
+      "#Agent",
+      "#TypeSafeAI",
+      "#Jev",
+      "#AI信息差"
+    ],
+    "pinned_comment": "主角是前 OpenAI 研究员、RLHF/InstructGPT 共同作者 Diogo Almeida 做的 TypeSafe AI Jev：禁止输出自由文本，只并行输出是/否/分类/置信度，Vals AI 实测快 100 倍、70ms 延迟、输出 Token 免费且 0% JSON 格式崩坏。"
+  },
+  "youtube": {
+    "title": "Ex-OpenAI RLHF Creator Deleted Language From LLMs: 70ms, 100x Faster (Jev) #Shorts",
+    "description": "Diogo Almeida (ex-OpenAI researcher, co-creator of RLHF & InstructGPT) launched TypeSafe AI's Jev — a System-1 AI model with prose/text generation completely removed.\n\nInstead of generating tokens one by one, Jev outputs strictly typed choices, scores, and calibrated probabilities in a single forward pass:\n- Latency: ~70ms (up to 100x faster than token-by-token frontier LLMs on multi-question routing, Vals AI)\n- Cost: ~$0.042/1M input tokens, $0 output tokens\n- Schema / JSON Error Rate: 0.0% by construction\n\n#AI #OpenAI #Agent #TypeSafeAI #Jev #Shorts",
+    "tags": [
+      "TypeSafe AI",
+      "Jev",
+      "OpenAI",
+      "RLHF",
+      "AI Agent",
+      "LLM",
+      "Shorts"
+    ],
+    "privacy": "unlisted"
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "type": "punch_split",
+      "kicker": "01 / YOUTUBE 3.07M VIRAL",
+      "myth": "大模型必须一个字一个字吐人话",
+      "hero": "删掉语言",
+      "badge": "前 OpenAI 核心研究员 · TypeSafe Jev",
+      "narration": "油管刚破三百万播放的猛料：当年教 ChatGPT 说话的前 OpenAI 大神，新做了一个模型，第一步居然是把语言功能彻底删了。",
+      "tts_text": "油管刚破三百万播放的猛料，当年教 ChatGPT 说话的前 OpenAI 大神，新做了一个模型，第一步居然是把语言功能彻底删了。",
+      "highlights": [
+        "三百万",
+        "OpenAI",
+        "彻底删了"
+      ]
+    },
+    {
+      "id": "why",
+      "type": "versus_pill",
+      "kicker": "02 / WHY DELETE LANGUAGE",
+      "bad_title": "传统聊天大模型",
+      "bad_note": "逐字寒暄吐废话 · 强套 JSON 经常崩格式",
+      "good_title": "TypeSafe · JEV 无语言小脑",
+      "good_note": "一个字都不聊 · 只吐是与否、分类和概率",
+      "narration": "他的逻辑特别狠：写程序跑自动化，要 AI 客套干嘛？Jev 一个字都不会聊，只直接吐出是或否、分类和置信度。",
+      "tts_text": "他的逻辑特别狠，写程序跑自动化，要AI客套干嘛？Jev一个字都不会聊，只直接吐出是或否、分类和置信度。",
+      "highlights": [
+        "客套",
+        "Jev",
+        "置信度"
+      ]
+    },
+    {
+      "id": "bench",
+      "type": "speed_gauges",
+      "kicker": "03 / VALS AI BENCHMARK",
+      "gauges": [
+        {
+          "label": "END-TO-END 决策延迟 (ms)",
+          "value": 70,
+          "suffix": " ms",
+          "sub": "单次并行前向 · 比逐字生成快 100 倍"
+        },
+        {
+          "label": "SCHEMA 格式崩溃率",
+          "value": 0,
+          "prefix": "",
+          "suffix": ".0%",
+          "sub": "强类型物理锁死 · 输出 Token 免费",
+          "green": true
+        }
+      ],
+      "narration": "砍掉废话之后，一次判断只要七十毫秒，比传统模型快出一百倍，输出还不收钱，格式报错率直接归零。",
+      "tts_text": "砍掉废话之后，一次判断只要七十毫秒，比传统模型快出一百倍，输出还不收钱，格式报错率直接归零。",
+      "highlights": [
+        "七十毫秒",
+        "一百倍",
+        "归零"
+      ]
+    },
+    {
+      "id": "router",
+      "type": "clean_cmd",
+      "kicker": "04 / SYSTEM-1 AGENT ROUTER",
+      "terminal_title": "typesafe-ai · jev decision api",
+      "command": "res = jev.decide(trace, schema=RouteAction)",
+      "outputs": [
+        "<span class=\"ok\">[DECISION]</span> RouteAction.APPROVE  (p = 0.994)",
+        "<span class=\"ok\">[LATENCY]</span>  72 ms · $0.00 output · 0 prose tokens"
+      ],
+      "cta": "<span>聊天归聊天，干活归干活</span> · 这才是 Agent 该有的小脑",
+      "narration": "聊天归聊天，干活归干活。以后做智能体路由，这种不会说话的哑巴模型可能才是真方向。",
+      "tts_text": "聊天归聊天，干活归干活。以后做智能体路由，这种不会说话的哑巴模型可能才是真方向。",
+      "highlights": [
+        "聊天归聊天",
+        "真方向"
+      ]
+    }
+  ]
+}

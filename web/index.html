@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>yt2douyin Account Hub · 账号主控台 · 多视频素材库 · onetake 动效工坊</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --sidebar: #0b1120;
+    --panel: #0f172a;
+    --panel-2: #162038;
+    --border: rgba(148, 163, 184, 0.19);
+    --cyan: #22d3ee;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --font: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    --mono: "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); }
+  .shell {
+    display: grid;
+    grid-template-columns: 274px minmax(0, 1fr);
+    min-height: 100vh;
+  }
+  .shell > * { min-width: 0; }
+  @media (max-width: 1080px) { .shell { grid-template-columns: 1fr; } }
+
+  /* Left Account-First Command Rail */
+  aside.rail {
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 15px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; padding: 2px 4px 6px; border-bottom: 1px solid var(--border); }
+  .brand-dot { width: 11px; height: 11px; border-radius: 99px; background: linear-gradient(135deg, var(--cyan), var(--emerald)); box-shadow: 0 0 10px var(--cyan); }
+  .brand h1 { font-size: 15px; font-weight: 900; }
+  .brand small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+
+  .rail-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rail-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; color: #e2e8f0; }
+
+  .nav-list { display: flex; flex-direction: column; gap: 5px; }
+  .nav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .nav-btn:hover { background: rgba(255, 255, 255, 0.04); }
+  .nav-btn.active {
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.18), rgba(52, 211, 153, 0.10));
+    border-color: rgba(34, 211, 238, 0.45);
+    color: #ffffff;
+  }
+  .nav-badge {
+    font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 99px;
+    background: rgba(34, 211, 238, 0.16); color: #a5f3fc;
+  }
+
+  /* Main Workspace */
+  .main-area {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: radial-gradient(circle at 12% 0%, rgba(34, 211, 238, 0.09), transparent 36%), var(--bg);
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 20px;
+    background: rgba(15, 23, 42, 0.88);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    backdrop-filter: blur(10px);
+  }
+  .topbar-title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .workspace { padding: 16px 20px 30px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .view-pane { display: none; flex-direction: column; gap: 14px; min-width: 0; }
+  .view-pane.active { display: flex; }
+
+  .pill {
+    display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--border); color: #cbd5e1; white-space: nowrap;
+  }
+  .pill.ok { border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; background: rgba(52, 211, 153, 0.12); }
+  .pill.warn { border-color: rgba(251, 191, 36, 0.5); color: #fde68a; background: rgba(251, 191, 36, 0.12); }
+  .pill.info { border-color: rgba(34, 211, 238, 0.5); color: #a5f3fc; background: rgba(34, 211, 238, 0.12); }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 14px; display: flex; flex-direction: column; gap: 11px; min-width: 0;
+  }
+  .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 800; color: #ffffff; }
+  .sub-label { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
+  .kpi-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  }
+  .kpi-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .kpi-v { font-family: var(--mono); font-size: 20px; font-weight: 900; color: var(--cyan); }
+  .kpi-s { font-size: 11px; color: #cbd5e1; }
+
+  .home-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr); gap: 14px; }
+  .studio-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 14px; }
+  .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 13px; }
+  .compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .row-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.8fr); gap: 8px; }
+
+  label { display: block; font-size: 11.5px; color: #cbd5e1; font-weight: 700; margin-bottom: 4px; }
+  input[type="text"], input[type="number"], select, textarea {
+    width: 100%; background: #091020; border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; color: var(--text);
+    font-family: var(--font); font-size: 12px; line-height: 1.42;
+  }
+  textarea { resize: vertical; min-height: 50px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--cyan); }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(90deg, #06b6d4, #10b981); border: none; color: #02131d; }
+  .btn-yt { background: linear-gradient(90deg, #dc2626, #f43f5e); border: none; color: #ffffff; }
+  .btn-dy { background: #13223b; border: 1px solid rgba(34, 211, 238, 0.5); color: #e0f2fe; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+  .btn-rec { background: rgba(251, 113, 133, 0.16); border-color: rgba(251, 113, 133, 0.5); color: #fda4af; }
+  .btn-rec.recording { background: #e11d48; color: #fff; }
+
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--muted); font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: rgba(34, 211, 238, 0.16); border-color: rgba(34, 211, 238, 0.55); color: #e0f2fe; }
+
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .chip-btn {
+    padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+    background: rgba(34, 211, 238, 0.10); border: 1px solid rgba(34, 211, 238, 0.35); color: #bae6fd;
+  }
+  .chip-btn:hover { background: rgba(34, 211, 238, 0.22); }
+
+  .phone-shell {
+    width: 100%; aspect-ratio: 9 / 16; background: #020617; border-radius: 12px;
+    overflow: hidden; border: 1px solid rgba(34, 211, 238, 0.32); display: flex; align-items: center; justify-content: center;
+  }
+  .phone-shell video, .phone-shell img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  .asset-card {
+    background: #0b1224; border: 1px solid var(--border); border-radius: 13px;
+    padding: 11px; display: flex; flex-direction: column; gap: 9px; min-width: 0;
+  }
+  .asset-card.selected { border-color: rgba(52, 211, 153, 0.65); box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.25); }
+  .asset-media {
+    width: 100%; height: 270px; background: #020617; border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.16); display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .asset-media video, .asset-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .asset-placeholder { text-align: center; padding: 18px; color: var(--muted); font-size: 12px; }
+
+  .list-item {
+    background: #091020; border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 9px;
+  }
+  .item-title { font-size: 12.5px; font-weight: 700; color: #f1f5f9; }
+  .item-meta { font-size: 11px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+  .clone-box {
+    background: linear-gradient(135deg, rgba(14, 34, 58, 0.85), rgba(15, 23, 42, 0.92));
+    border: 1px solid rgba(52, 211, 153, 0.42); border-radius: 11px; padding: 10px 11px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .scene-item {
+    background: #0b1224; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px;
+  }
+  .scene-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .scene-tag { font-size: 11.5px; font-weight: 800; color: var(--amber); font-family: var(--mono); }
+  .bd-card { background: #091020; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.5; }
+  .bd-card strong { color: var(--cyan); }
+  .qr-box { display: none; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 9px; background: #091020; border: 1px solid rgba(34, 211, 238, 0.4); }
+  .qr-box img { width: 210px; height: 210px; border-radius: 8px; background: #ffffff; padding: 12px; image-rendering: pixelated; cursor: zoom-in; }
+
+  #dy-qr-modal {
+    position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86); z-index: 120;
+    display: none; align-items: center; justify-content: center; backdrop-filter: blur(6px); padding: 20px;
+  }
+  .qr-modal-card {
+    background: #0f172a; border: 1.5px solid rgba(34, 211, 238, 0.55); border-radius: 18px;
+    padding: 22px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px;
+    max-width: 500px; width: 100%; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+  }
+  .qr-modal-card img {
+    width: 420px; height: 420px; max-width: 100%; object-fit: contain;
+    background: #ffffff; padding: 24px; border-radius: 14px; image-rendering: pixelated;
+  }
+
+  #toast {
+    position: fixed; bottom: 18px; right: 18px; padding: 10px 15px; border-radius: 10px;
+    background: rgba(15, 23, 42, 0.96); border: 1px solid var(--cyan);
+    color: #f8fafc; font-size: 12px; font-weight: 700; display: none; z-index: 99;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- LEFT ACCOUNT-FIRST RAIL -->
+  <aside class="rail">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>yt2douyin Hub</h1>
+        <small>抖音账号为主 · 视频素材池可扩展</small>
+      </div>
+    </div>
+
+    <!-- Primary Entity #1: Douyin Multi-Account Hub -->
+    <div class="rail-card" style="border-color: rgba(34, 211, 238, 0.42);">
+      <div class="rail-head">
+        <span>📱 抖音官方 CLI 账号</span>
+        <span class="pill warn" id="rail-dy-status" style="font-size:10px;padding:2px 6px">检测中</span>
+      </div>
+      <div style="display:flex;gap:5px">
+        <select id="dy-acc-select" onchange="switchDouyinAccount()" style="flex:1;padding:5px 7px;font-size:11.5px"></select>
+        <button class="btn btn-sm" onclick="createDouyinAccount()" title="新增 DOUYIN_OPEN_CLI_AUTH_DIR 隔离矩阵号">+</button>
+      </div>
+      <div class="sub-label" id="rail-dy-countdown" style="font-size:11px">24h 扫码授权 · 官方 v1.0.12</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+        <button class="btn btn-dy btn-sm" onclick="beginDouyinLogin()">扫码登录</button>
+        <button class="btn btn-sm" onclick="completeDouyinLogin()">核验登录</button>
+        <button class="btn btn-sm" onclick="logoutDouyin()">退出账号</button>
+        <button class="btn btn-sm" onclick="checkCliUpdate()">检查更新</button>
+      </div>
+      <div class="qr-box" id="dy-qr-box">
+        <img id="dy-qr-img" onclick="openQrModal()" title="点击放大二维码" alt="抖音登录二维码" />
+        <div class="sub-label" id="dy-qr-tip" style="text-align:center;font-size:10.5px">点击二维码可放大 · 扫后点「核验登录」</div>
+      </div>
+    </div>
+
+    <!-- 4 Primary Views -->
+    <nav class="nav-list">
+      <button class="nav-btn active" id="nav-account" onclick="switchView('account')">
+        <span>📊 账号主控与百宝箱</span>
+      </button>
+      <button class="nav-btn" id="nav-assets" onclick="switchView('assets')">
+        <span>🎞️ 视频素材库</span>
+        <span class="nav-badge" id="nav-asset-count">0</span>
+      </button>
+      <button class="nav-btn" id="nav-studio" onclick="switchView('studio')">
+        <span>🎬 创作与真声工坊</span>
+      </button>
+      <button class="nav-btn" id="nav-publish" onclick="switchView('publish')">
+        <span>🚀 抖音发布台</span>
+      </button>
+    </nav>
+
+    <!-- Shared Real-Human Voice Badge -->
+    <div class="rail-card" style="margin-top:auto;border-color: rgba(52, 211, 153, 0.35);">
+      <div class="rail-head">
+        <span>🎙️ 全局共享真人声线</span>
+        <span class="pill ok" id="rail-voice-tag" style="font-size:10px;padding:2px 6px">就绪</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <img id="rail-voice-img" style="width:54px;height:34px;object-fit:cover;border-radius:6px;display:none" alt="真人出镜" />
+        <div class="sub-label" id="rail-voice-name" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">电丸科技AK · 录音棚</div>
+      </div>
+      <audio id="rail-voice-audio" controls style="width:100%;height:26px"></audio>
+    </div>
+  </aside>
+
+  <!-- RIGHT MAIN WORKSPACE -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-title">
+        <span id="view-heading">📊 账号主控与百宝箱</span>
+        <span class="pill info" id="pill-active-acc">当前账号：默认主号</span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill ok" id="pill-job">状态: 就绪</span>
+        <button class="btn btn-sm" onclick="switchView('assets'); toggleNewProjectBox(true)">➕ 新建视频素材</button>
+        <button class="btn btn-primary btn-sm" onclick="switchView('publish')">🚀 去发抖音</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <!-- ══════════════ VIEW 1: ACCOUNT HUB (DEFAULT) ══════════════ -->
+      <section class="view-pane active" id="view-account">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-k">当前抖音账号状态</div>
+            <div class="kpi-v" id="kpi-dy-state" style="font-size:16px">待扫码</div>
+            <div class="kpi-s" id="kpi-dy-sub">支持多账号隔离与 24h 倒计时</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">视频素材库总量</div>
+            <div class="kpi-v" id="kpi-proj-total">0</div>
+            <div class="kpi-s" id="kpi-proj-sub">就绪 0 · 草稿 0 · 已发 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">共享真人出镜声线库</div>
+            <div class="kpi-v" id="kpi-voice-count">1</div>
+            <div class="kpi-s">所有新建视频一键复用真声</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-k">官方 CLI 引擎</div>
+            <div class="kpi-v" id="kpi-cli-ver" style="color:var(--emerald);font-size:17px">douyin-open-cli</div>
+            <div class="kpi-s">100% 官方 OAuth · 零逆向风控</div>
+          </div>
+        </div>
+
+        <div class="home-grid">
+          <!-- Account Operations & Huashu Toolbox -->
+          <div class="card">
+            <div class="card-title">
+              <span>抖音官方 CLI 账号运营中心（v1.0.12 + 百宝箱能力）</span>
+              <span class="pill ok" style="font-size:10.5px">零逆向爬虫 · 纯合规</span>
+            </div>
+            <div class="tabs">
+              <button class="tab-btn active" id="atab-review" onclick="switchAccTab('review')">📈 作品分析与存档 (<span id="review-rec-count">0</span>)</button>
+              <button class="tab-btn" id="atab-works" onclick="switchAccTab('works')">线上作品 (video list)</button>
+              <button class="tab-btn" id="atab-favs" onclick="switchAccTab('favs')">对标收藏夹</button>
+              <button class="tab-btn" id="atab-bd" onclick="switchAccTab('bd')">🔥 对标扒稿 &amp; 六步拆片</button>
+            </div>
+
+            <!-- Acc Tab 1: Published Works -->
+            <div id="apanel-works" style="display:none;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="sub-label">拉取当前选中账号槽位在抖音已发布的全部作品（用于防自重与文案复用）</span>
+                <button class="btn btn-dy btn-sm" onclick="loadMyVideos()">刷新线上作品</button>
+              </div>
+              <div id="my-videos-list" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto">
+                <div class="bd-card">请先在左侧「抖音官方 CLI 账号」卡片点击「扫码登录」，登录成功后点「刷新线上作品」即可直接查看该账号的历史作品、点赞收藏与一键提取官方逐字稿。</div>
+              </div>
+            </div>
+
+            <!-- Acc Tab 2 (DEFAULT): Deep Works Analysis + Persistent History Records -->
+            <div id="apanel-review" style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="sub-label">拉取全部作品 + 代表作官方逐字稿诊断，自动持久化存档到 <code>output/analysis_records/</code></span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn btn-primary btn-sm" id="btn-run-review" onclick="runDouyinReview()">🔍 一键深度分析并存档</button>
+                  <button class="btn btn-sm" onclick="exportWorksCsv()">📥 Excel CSV</button>
+                  <button class="btn btn-sm" onclick="exportAnalysisMd()">📄 导出 Markdown</button>
+                </div>
+              </div>
+
+              <!-- Persistent History Selector + Operator Note -->
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                <span class="sub-label" style="white-space:nowrap">历史存档：</span>
+                <select id="review-record-select" onchange="selectAnalysisRecord(this.value)" style="flex:1;min-width:220px"></select>
+                <button class="btn btn-sm" onclick="deleteCurrentAnalysisRecord()" title="删除当前选中存档">🗑</button>
+              </div>
+              <div id="review-note-row" style="display:none;gap:6px;align-items:center">
+                <input type="text" id="review-note-input" placeholder="记录本次分析心得或运营动作备注（如：测试反常识开头后完播变化）..." style="flex:1" />
+                <button class="btn btn-sm btn-dy" onclick="saveCurrentAnalysisNote()">💾 保存备注</button>
+              </div>
+
+              <div id="dy-review-box" style="display:flex;flex-direction:column;gap:8px;max-height:430px;overflow-y:auto">
+                <div class="bd-card" style="display:flex;flex-direction:column;gap:8px">
+                  <div><strong>还没有作品分析存档</strong> — 按下面两步直接在网页后台完成授权、深度分析与永久记录：</div>
+                  <div>1. 点击下方按钮生成官方抖音登录二维码（或扫描对话中的有效二维码）。</div>
+                  <div>2. 手机抖音扫一扫点同意后，点「✅ 我已扫码，核验并自动分析存档」，后台将自动拉取全部作品数据、高赞/低播代表作逐字稿并生成可追溯的历史存档。</div>
+                  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:2px">
+                    <button class="btn btn-dy btn-sm" onclick="beginDouyinLogin()">📱 生成登录二维码</button>
+                    <button class="btn btn-primary btn-sm" onclick="completeDouyinLogin()">✅ 我已扫码，核验并自动分析存档</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Acc Tab 3: Favorites -->
+            <div id="apanel-favs" style="display:none;flex-direction:column;gap:8px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="sub-label">拉取 <code>user favorites</code> 收藏的对标爆款，支持一键送入六步拆片</span>
+                <button class="btn btn-dy btn-sm" onclick="loadMyFavorites()">刷新收藏夹</button>
+              </div>
+              <div id="my-favs-list" style="display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto">
+                <div class="bd-card">扫码登录后点「刷新收藏夹」，即可浏览对标视频并提取文案。</div>
+              </div>
+            </div>
+
+            <!-- Acc Tab 4: Competitor Offline ASR + Voice Steal + 6-Step Viral Breakdown & 0-100 Score -->
+            <div id="apanel-bd" style="display:none;flex-direction:column;gap:8px">
+              <div class="sub-label">支持 <strong>B站 / YouTube / 抖音口令（含 <code>v.douyin.com</code>）或本地 MP4</strong> → 自动绕过 <code>28001007</code> 离线提逐字稿与 <code>.srt</code>、可选同步偷 9s 真人原声入库，输出 <strong>0–100 五维爆款潜力评分</strong>并一键生成同风格新项目。</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <input type="text" id="bd-source" placeholder="粘贴 B站 / YouTube URL / 抖音口令 / 本地MP4路径" style="flex:1;min-width:220px" />
+                <button class="btn btn-sm btn-dy" onclick="extractVideoTextToBd()">官方提词(仅本人)</button>
+                <button class="btn btn-sm" id="btn-bd-run" onclick="runBreakdown(false)">仅文本拆片</button>
+                <button class="btn btn-primary btn-sm" id="btn-bd-offline" onclick="runBreakdown(true)">⚡ 离线扒稿+拆片</button>
+              </div>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:220px">
+                  <span class="sub-label" style="white-space:nowrap">目标成片风格：</span>
+                  <select id="bd-look" style="flex:1"></select>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;font-size:11.5px;color:#6ee7b7">
+                  <input type="checkbox" id="bd-steal-voice" />
+                  <span>同时采 9s 真人原声入声线库</span>
+                </label>
+              </div>
+              <textarea id="bd-text" rows="3" placeholder="或直接粘贴竞品口播稿 / 官方或离线提取的逐字稿..."></textarea>
+              <div id="bd-result" style="display:none;flex-direction:column;gap:8px"></div>
+            </div>
+          </div>
+
+          <!-- Account's Video Asset Quick Pool -->
+          <div class="card">
+            <div class="card-title">
+              <span>当前账号关联的视频素材池</span>
+              <button class="btn btn-sm btn-dy" onclick="switchView('assets')">管理全部素材 →</button>
+            </div>
+            <div class="sub-label">点选下方任意一条视频即可直接自动播放；也可点「编辑」或「发抖音」自动跳转并播放。</div>
+            <div id="home-quick-player-wrap" style="display:flex;gap:10px;align-items:center;background:#070c18;border:1px solid rgba(52,211,153,0.35);border-radius:10px;padding:8px 10px">
+              <video id="home-quick-video" controls playsinline style="width:124px;height:220px;border-radius:7px;background:#03060d;object-fit:contain;flex-shrink:0;border:1px solid var(--border)"></video>
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">
+                <span class="pill ok" style="align-self:flex-start;font-size:10px" id="home-quick-badge">当前预览素材</span>
+                <div class="item-title" id="home-quick-title" style="font-size:13px;line-height:1.35">加载中...</div>
+                <div class="sub-label" id="home-quick-meta" style="font-family:var(--mono);font-size:11px">--</div>
+                <div style="display:flex;gap:6px;margin-top:4px">
+                  <button class="btn btn-sm btn-primary" onclick="openProjectInView(STATE.active_project_id,'studio')">✏️ 进入工坊</button>
+                  <button class="btn btn-sm btn-dy" onclick="openProjectInView(STATE.active_project_id,'publish')">🚀 发抖音</button>
+                </div>
+              </div>
+            </div>
+            <div id="home-assets-list" style="display:flex;flex-direction:column;gap:7px;max-height:300px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ VIEW 2: SCALABLE MULTI-VIDEO ASSET LIBRARY ══════════════ -->
+      <section class="view-pane" id="view-assets">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="tabs">
+              <button class="tab-btn active" id="ftab-all" onclick="setAssetFilter('all')">全部素材</button>
+              <button class="tab-btn" id="ftab-ready" onclick="setAssetFilter('ready')">已就绪待发</button>
+              <button class="tab-btn" id="ftab-draft" onclick="setAssetFilter('draft')">草稿</button>
+              <button class="tab-btn" id="ftab-published" onclick="setAssetFilter('published')">已发布</button>
+            </div>
+            <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+              <input type="text" id="asset-search" oninput="renderAssetGrid()" placeholder="按标题或标签搜索..." style="width:190px" />
+              <button class="btn btn-primary btn-sm" onclick="toggleNewProjectBox()">➕ 新建 AI 短片</button>
+              <label class="btn btn-sm btn-dy" style="margin:0;cursor:pointer">
+                📥 导入本地 MP4
+                <input type="file" id="mp4-upload-input" accept="video/mp4" style="display:none" onchange="uploadLocalMp4(this)" />
+              </label>
+              <button class="btn btn-sm" id="btn-toggle-cmp" onclick="toggleCompareBox()">⚖️ 双片同屏对比</button>
+            </div>
+          </div>
+
+          <!-- Inline New AI Video Project Creator -->
+          <div id="new-proj-box" style="display:none;background:#091020;border:1px solid rgba(52,211,153,0.42);border-radius:11px;padding:12px;gap:9px;flex-direction:column">
+            <div class="card-title">
+              <span style="color:#6ee7b7">➕ 新建独立视频素材项目（自动共享真人声线库）</span>
+              <button class="btn btn-sm" onclick="toggleNewProjectBox(false)">收起</button>
+            </div>
+            <div class="row-3">
+              <div>
+                <label>视频主题标题</label>
+                <input type="text" id="new-proj-title" placeholder="如：DeepSeek 新架构实测 / 3080 跑图对比" />
+              </div>
+              <div>
+                <label>初始台本配方</label>
+                <select id="new-proj-recipe"></select>
+              </div>
+              <div>
+                <label>onetake 动效视觉风格</label>
+                <select id="new-proj-look"></select>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:7px">
+              <button class="btn btn-primary btn-sm" onclick="createNewProject()">创建并进入创作工坊</button>
+            </div>
+          </div>
+
+          <!-- Inline Side-by-Side A/B Video Compare Drawer -->
+          <div id="compare-box" style="display:none;background:#091020;border:1px solid rgba(34,211,238,0.4);border-radius:11px;padding:12px;flex-direction:column;gap:10px">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+              <strong style="font-size:13px;color:#a5f3fc">⚖️ 任意双视频素材同屏对比（支持新旧动效与文案并排播放）</strong>
+              <div style="display:flex;gap:6px;align-items:center">
+                <select id="cmp-sel-a" onchange="renderCompareGrid()" style="width:210px"></select>
+                <span class="sub-label">VS</span>
+                <select id="cmp-sel-b" onchange="renderCompareGrid()" style="width:210px"></select>
+                <button class="btn btn-sm" onclick="toggleCompareBox(false)">关闭对比</button>
+              </div>
+            </div>
+            <div class="compare-grid" id="compare-grid"></div>
+          </div>
+        </div>
+
+        <div class="asset-grid" id="asset-grid"></div>
+      </section>
+
+      <!-- ══════════════ VIEW 3: VIDEO CREATION & VOICE STUDIO ══════════════ -->
+      <section class="view-pane" id="view-studio">
+        <div class="card" style="padding:10px 14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:260px">
+              <span class="sub-label" style="white-space:nowrap">正在编辑素材：</span>
+              <select id="studio-proj-select" onchange="selectProjectFromDropdown(this.value)" style="max-width:440px"></select>
+            </div>
+            <div style="display:flex;gap:7px">
+              <button class="btn btn-sm" onclick="openFolder()">打开素材目录</button>
+              <button class="btn btn-sm btn-dy" onclick="exportProjectSrt()">📥 导出 .SRT</button>
+              <button class="btn btn-sm" onclick="saveSpecOnly()">保存台本</button>
+              <button class="btn btn-primary btn-sm" id="btn-render" onclick="saveAndRender()">保存并用 30fps 引擎合成视频</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <!-- Studio Left: Preview + onetake Look & Recipe -->
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card">
+              <div class="tabs">
+                <button class="tab-btn active" id="tab-video" onclick="switchPreviewTab('video')" style="flex:1">视频播放</button>
+                <button class="tab-btn" id="tab-cover" onclick="switchPreviewTab('cover')" style="flex:1">杂志封面</button>
+                <button class="tab-btn" id="tab-sheet" onclick="switchPreviewTab('sheet')" style="flex:1">分镜实拍</button>
+              </div>
+              <div class="phone-shell">
+                <video id="preview-video" controls playsinline></video>
+                <img id="preview-img" style="display:none" alt="Preview" />
+              </div>
+              <div class="row-2">
+                <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:2px">
+                  <span class="sub-label">规格 / 时长</span>
+                  <strong style="font-family:var(--mono);font-size:12px;color:var(--cyan)" id="meta-size">--</strong>
+                </div>
+                <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:2px">
+                  <span class="sub-label">配音引擎</span>
+                  <strong style="font-family:var(--mono);font-size:11px;color:var(--emerald)" id="meta-voice">--</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span>🎨 onetake 视觉风格与角标</span></div>
+              <div>
+                <label>动效视觉 Look（连续画布运镜 + 零土味卡片）</label>
+                <select id="look-select"></select>
+              </div>
+              <div>
+                <label>顶部频道/硬件角标</label>
+                <input type="text" id="brand-badge-input" />
+              </div>
+              <div>
+                <label>一键套用爆款台本配方</label>
+                <div class="chip-row" id="recipe-chips"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Studio Right: Shared Voice Cloner + 4-Beat Editor -->
+          <div class="card">
+            <div class="clone-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <span style="font-size:12px;font-weight:800;color:#6ee7b7">🎬 全局 YouTube 真人出镜声线库（采一次，全素材库通用）</span>
+                <span class="pill ok" id="ref-voice-badge" style="font-size:10.5px">检测中...</span>
+              </div>
+              <div class="chip-row" id="voice-preset-chips"></div>
+              <div style="display:grid;grid-template-columns:1fr 72px auto;gap:7px;align-items:end">
+                <div>
+                  <label>真人出镜 YouTube / B站 视频链接</label>
+                  <input type="text" id="yt-voice-source" value="https://www.youtube.com/watch?v=RVgx9Ys73w8" />
+                </div>
+                <div>
+                  <label>起始秒</label>
+                  <input type="number" id="yt-voice-start" value="90" min="0" />
+                </div>
+                <button class="btn btn-primary btn-sm" id="btn-sample-yt" onclick="sampleYoutubeVoice()">采声入库</button>
+              </div>
+              <div style="display:flex;gap:7px;align-items:center">
+                <span class="sub-label" style="white-space:nowrap">切换已存声线：</span>
+                <select id="voice-lib-select" style="flex:1"></select>
+                <button class="btn btn-sm btn-dy" onclick="activateSavedVoice()">激活此声线</button>
+              </div>
+              <div id="ref-audio-wrap" style="display:none;align-items:center;gap:10px">
+                <img id="ref-frame-img" style="width:92px;height:52px;object-fit:cover;border-radius:7px;border:1px solid rgba(52,211,153,0.45);display:none" alt="真人出镜" />
+                <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                  <div id="ref-meta-text" class="sub-label" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+                  <audio id="ref-audio-player" controls style="width:100%;height:30px"></audio>
+                </div>
+              </div>
+            </div>
+
+            <div class="row-3">
+              <div>
+                <label>配音方案</label>
+                <select id="voice-select">
+                  <option value="clone:auto">🔥 真人全韵律克隆（VoxCPM2 / Qwen3-TTS 自动）</option>
+                  <option value="clone:voxcpm">🔥 VoxCPM2 真人韵律克隆</option>
+                  <option value="clone:qwen3">🔥 Qwen3-TTS 1.7B（独立 T4）</option>
+                  <option value="clone:indextts">🔥 IndexTTS 零样本克隆</option>
+                  <option value="en-US-AndrewMultilingualNeural">Andrew 多语种男声（备用）</option>
+                </select>
+              </div>
+              <div>
+                <label>语速</label>
+                <select id="rate-select">
+                  <option value="+14%">+14% 干脆</option>
+                  <option value="+10%">+10% 偏快</option>
+                  <option value="+0%">+0% 原速</option>
+                </select>
+              </div>
+              <div>
+                <label>压缩停顿</label>
+                <select id="squeeze-select">
+                  <option value="true">开启（保留自然气口）</option>
+                  <option value="false">关闭</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="line-preview-wrap" style="display:none;align-items:center;gap:8px;background:#091020;border:1px solid rgba(34,211,238,0.35);border-radius:9px;padding:6px 10px">
+              <span class="sub-label" id="line-preview-label" style="white-space:nowrap;color:#6ee7b7">单句试听：</span>
+              <audio id="line-preview-audio" controls style="height:28px;flex:1"></audio>
+            </div>
+
+            <div id="scene-list" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ VIEW 4: DOUYIN CREATOR PUBLISH STATION ══════════════ -->
+      <section class="view-pane" id="view-publish">
+        <div class="card" style="padding:10px 14px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:260px">
+              <span class="sub-label" style="white-space:nowrap">选择待发素材：</span>
+              <select id="pub-proj-select" onchange="selectProjectFromDropdown(this.value)" style="max-width:440px"></select>
+            </div>
+            <div style="display:flex;gap:7px">
+              <button class="btn btn-sm" onclick="saveSpecOnly()">保存抖音文案</button>
+              <button class="btn btn-primary btn-sm" onclick="markActivePublished()">✅ 标记为已发布</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <div class="card">
+            <div class="card-title"><span>待发成片确认</span><span class="pill ok" id="pub-spec-pill">9:16 H.264</span></div>
+            <div class="phone-shell">
+              <video id="pub-preview-video" controls playsinline></video>
+            </div>
+            <button class="btn btn-sm" onclick="openFolder()">📂 打开素材目录（直接拖拽 video.mp4 与 cover.png）</button>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card" style="border-color:rgba(34,211,238,0.38)">
+              <div class="card-title">
+                <span>抖音创作者中心待发包</span>
+                <span class="pill info" id="pub-dy-acc-tag">默认主号</span>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <label style="margin:0">抖音作品标题 + 话题标签</label>
+                  <button class="btn btn-sm" onclick="copyText('dy-title')">复制标题+话题</button>
+                </div>
+                <textarea id="dy-title" rows="3" placeholder="输入吸引完播的标题与 #话题..."></textarea>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <label style="margin:0">置顶评论（补充硬核数据或引导讨论）</label>
+                  <button class="btn btn-sm" onclick="copyText('dy-comment')">复制置顶评论</button>
+                </div>
+                <textarea id="dy-comment" rows="3" placeholder="发布后第一条自评置顶..."></textarea>
+              </div>
+              <div class="bd-card" style="font-size:12px">
+                <div><strong>合规发布三步曲（零逆向爬虫风险）：</strong></div>
+                <div>1. 点击下方「打开素材目录」定位当前成片 <code>video.mp4</code> 与杂志风封面 <code>cover.png</code>。</div>
+                <div>2. 点击「🚀 打开抖音创作者中心上传」，拖入视频与封面，粘贴上方标题话题。</div>
+                <div>3. 若使用克隆声线或生成动效，请按抖音规范勾选<strong>「AI 生成内容」</strong>标识后发布，并在本页点「✅ 标记为已发布」。</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-sm" onclick="copyFullDouyinPack()">📋 一键复制全套文案</button>
+                <button class="btn btn-sm btn-dy" onclick="exportProjectSrt()">📥 导出 .SRT 字幕</button>
+                <button class="btn btn-sm" onclick="openFolder()">📂 打开素材目录</button>
+                <button class="btn btn-primary btn-sm" style="flex:1" onclick="openDouyinCreator()">🚀 打开抖音创作者中心上传</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="dy-qr-modal" onclick="if(event.target===this) closeQrModal()">
+  <div class="qr-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;width:100%">
+      <strong style="font-size:16px;color:#ffffff">📱 抖音「扫一扫」高清授权码</strong>
+      <button class="btn btn-sm" onclick="closeQrModal()">✕ 关闭</button>
+    </div>
+    <img id="dy-qr-modal-img" alt="抖音高清登录二维码" />
+    <div class="sub-label" id="dy-qr-modal-tip" style="text-align:center;font-size:12.5px;color:#e2e8f0">请打开手机抖音「扫一扫」确认授权</div>
+    <div style="display:flex;gap:8px;width:100%">
+      <button class="btn btn-primary" style="flex:1" onclick="completeDouyinLogin()">✅ 我已扫码，立即核验并自动分析存档</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+let STATE = null;
+let CURRENT_VIEW = "account";
+let ASSET_FILTER = "all";
+let PREVIEW_TAB = "video";
+let LAST_BREAKDOWN = null;
+let CURRENT_ANALYSIS = null;
+let RECORDER = null, REC_CHUNKS = [], REC_IDX = -1;
+
+const VIEW_TITLES = {
+  account: "📊 账号主控与百宝箱",
+  assets: "🎞️ 视频素材库（支持无限扩展与双片对比）",
+  studio: "🎬 视频创作与 onetake 动效工坊",
+  publish: "🚀 抖音创作者发布台（官方合规待发包）",
+};
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 4200);
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+async function api(url, body = null) {
+  const opts = body !== null
+    ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
+    : { method: "GET" };
+  const r = await fetch(url, opts);
+  return await r.json();
+}
+
+function pauseAllVideosExcept(keepEl = null) {
+  document.querySelectorAll("video").forEach(v => {
+    if (v !== keepEl && !v.paused) {
+      try { v.pause(); } catch (_) {}
+    }
+  });
+}
+
+function playVideoElement(v) {
+  if (!v || !v.getAttribute("src")) return;
+  pauseAllVideosExcept(v);
+  try { v.currentTime = 0; } catch (_) {}
+  const p = v.play();
+  if (p && typeof p.catch === "function") {
+    p.catch(() => {
+      v.addEventListener("canplay", () => { v.play().catch(() => {}); }, { once: true });
+    });
+  }
+}
+
+function switchView(v) {
+  pauseAllVideosExcept(null);
+  CURRENT_VIEW = v;
+  ["account", "assets", "studio", "publish"].forEach(k => {
+    document.getElementById("nav-" + k).classList.toggle("active", k === v);
+    document.getElementById("view-" + k).classList.toggle("active", k === v);
+  });
+  document.getElementById("view-heading").textContent = VIEW_TITLES[v] || "";
+}
+
+function switchAccTab(tab) {
+  ["works", "review", "favs", "bd"].forEach(t => {
+    document.getElementById("atab-" + t).classList.toggle("active", t === tab);
+    document.getElementById("apanel-" + t).style.display = t === tab ? "flex" : "none";
+  });
+}
+
+function switchPreviewTab(tab) {
+  PREVIEW_TAB = tab;
+  ["video", "cover", "sheet"].forEach(t => document.getElementById("tab-" + t).classList.toggle("active", t === tab));
+  const vid = document.getElementById("preview-video");
+  const img = document.getElementById("preview-img");
+  const ts = STATE ? STATE.video_mtime : Date.now();
+  const pid = STATE ? STATE.active_project_id : "";
+  if (tab === "video") { vid.style.display = "block"; img.style.display = "none"; }
+  else if (tab === "cover") { vid.style.display = "none"; img.style.display = "block"; img.src = `/media/projects/${pid}/cover.png?t=${ts}`; }
+  else { vid.style.display = "none"; img.style.display = "block"; img.src = `/media/projects/${pid}/storyboard_sheet.png?t=${ts}`; }
+}
+
+function setAssetFilter(f) {
+  ASSET_FILTER = f;
+  ["all", "ready", "draft", "published"].forEach(k => document.getElementById("ftab-" + k).classList.toggle("active", k === f));
+  renderAssetGrid();
+}
+
+function toggleNewProjectBox(forceOpen = null) {
+  const box = document.getElementById("new-proj-box");
+  const show = forceOpen !== null ? forceOpen : (box.style.display === "none");
+  box.style.display = show ? "flex" : "none";
+}
+
+function toggleCompareBox(forceOpen = null) {
+  const box = document.getElementById("compare-box");
+  const show = forceOpen !== null ? forceOpen : (box.style.display === "none");
+  box.style.display = show ? "flex" : "none";
+  if (show) renderCompareGrid();
+}
+
+function statusBadge(st) {
+  if (st === "published") return '<span class="pill info">已发布</span>';
+  if (st === "ready") return '<span class="pill ok">已就绪</span>';
+  return '<span class="pill warn">草稿</span>';
+}
+
+function renderHomeAssets() {
+  const projs = (STATE && STATE.projects) || [];
+  const el = document.getElementById("home-assets-list");
+  if (!projs.length) { el.innerHTML = '<div class="sub-label">暂无视频素材，点右上角「➕ 新建视频素材」开始。</div>'; return; }
+  el.innerHTML = projs.slice(0, 6).map(p => {
+    const isAct = p.id === STATE.active_project_id;
+    const actStyle = isAct ? "border-color:rgba(52,211,153,0.65);background:rgba(16,185,129,0.08);" : "";
+    return `
+    <div class="list-item" onclick="playHomeAsset('${esc(p.id)}')" style="align-items:center;cursor:pointer;transition:border-color 0.15s;${actStyle}">
+      ${p.cover_exists
+        ? `<img src="${esc(p.cover_url)}?t=${p.ts}" style="width:42px;height:74px;object-fit:cover;border-radius:6px;border:1px solid var(--border);flex-shrink:0" />`
+        : `<div style="width:42px;height:74px;border-radius:6px;background:#162038;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);flex-shrink:0">草稿</div>`
+      }
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:6px">
+          ${statusBadge(p.status)}
+          <span class="item-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.title)}</span>
+        </div>
+        <div class="item-meta">${p.duration_sec ? (p.duration_sec + "s · " + p.size_mb + "MB") : "未合成"} · ${esc(p.tag)}</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0">
+        <button class="btn btn-sm btn-primary" onclick="event.stopPropagation(); playHomeAsset('${esc(p.id)}')">▶ 播放</button>
+        <button class="btn btn-sm" onclick="event.stopPropagation(); openProjectInView('${esc(p.id)}','studio')">编辑</button>
+        <button class="btn btn-sm btn-dy" onclick="event.stopPropagation(); openProjectInView('${esc(p.id)}','publish')">发抖音</button>
+      </div>
+    </div>
+  `;
+  }).join("");
+}
+
+function renderAssetGrid() {
+  const projs = (STATE && STATE.projects) || [];
+  const q = (document.getElementById("asset-search").value || "").trim().toLowerCase();
+  const filtered = projs.filter(p => {
+    if (ASSET_FILTER !== "all" && p.status !== ASSET_FILTER) return false;
+    if (q && !(p.title.toLowerCase().includes(q) || (p.tag || "").toLowerCase().includes(q))) return false;
+    return true;
+  });
+  const grid = document.getElementById("asset-grid");
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="card"><div class="sub-label">当前筛选条件下暂无视频素材，点击上方「➕ 新建 AI 短片」或「📥 导入本地 MP4」添加。</div></div>';
+    return;
+  }
+  grid.innerHTML = filtered.map(p => {
+    const mediaHtml = p.video_exists
+      ? `<video controls playsinline poster="${esc(p.cover_url)}?t=${p.ts}" src="${esc(p.video_url)}?t=${p.ts}"></video>`
+      : `<div class="asset-placeholder">尚未合成视频<br/><span style="color:#6ee7b7">点下方「进入工坊合成」即可生成</span></div>`;
+    const previewTxt = (p.script_lines || []).slice(0, 2).join(" / ") || "本地导入成品视频";
+    return `
+      <div class="asset-card ${p.id === STATE.active_project_id ? "selected" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          ${statusBadge(p.status)}
+          <span class="sub-label" style="font-family:var(--mono);font-size:10.5px">${p.duration_sec ? (p.duration_sec + "s · " + p.size_mb + "MB") : "待合成"} · ${esc(p.look)}</span>
+        </div>
+        <div class="item-title" style="min-height:36px">${esc(p.title)}</div>
+        <div class="asset-media">${mediaHtml}</div>
+        <div class="sub-label" style="font-size:11px;height:32px;overflow:hidden">${esc(previewTxt)}</div>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-sm btn-primary" style="flex:1" onclick="openProjectInView('${esc(p.id)}','studio')">✏️ 创作工坊</button>
+          <button class="btn btn-sm btn-dy" style="flex:1" onclick="openProjectInView('${esc(p.id)}','publish')">🚀 发抖音</button>
+          <button class="btn btn-sm" onclick="openCompareWith('${esc(p.id)}')" title="同屏对比">⚖️</button>
+          <button class="btn btn-sm" onclick="deleteProjectItem('${esc(p.id)}')" title="删除">🗑</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderCompareGrid() {
+  const ready = ((STATE && STATE.projects) || []).filter(p => p.video_exists);
+  const selA = document.getElementById("cmp-sel-a");
+  const selB = document.getElementById("cmp-sel-b");
+  const grid = document.getElementById("compare-grid");
+  if (!ready.length) { grid.innerHTML = '<div class="sub-label">暂无已合成的成品视频可供对比。</div>'; return; }
+  const prevA = selA.value, prevB = selB.value;
+  const opts = ready.map(p => `<option value="${esc(p.id)}">${esc(p.title).slice(0, 26)} (${p.duration_sec}s)</option>`).join("");
+  selA.innerHTML = opts; selB.innerHTML = opts;
+  const has = id => ready.some(p => p.id === id);
+  selA.value = has(prevA) ? prevA : (ready.length >= 2 ? ready[1].id : ready[0].id);
+  selB.value = has(prevB) ? prevB : ready[0].id;
+  const pA = ready.find(p => p.id === selA.value) || ready[0];
+  const pB = ready.find(p => p.id === selB.value) || ready[0];
+  grid.innerHTML = [pA, pB].map((p, idx) => `
+    <div class="asset-card ${idx === 1 ? "selected" : ""}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="pill ${idx === 1 ? "ok" : ""}">${idx === 0 ? "对照素材 A" : "对照素材 B"}</span>
+        <span class="sub-label">${p.duration_sec}s · ${p.size_mb}MB · ${esc(p.look)}</span>
+      </div>
+      <div class="item-title">${esc(p.title)}</div>
+      <div class="asset-media" style="height:340px">
+        <video controls playsinline poster="${esc(p.cover_url)}?t=${p.ts}" src="${esc(p.video_url)}?t=${p.ts}"></video>
+      </div>
+      <div class="bd-card" style="font-size:11.5px">${(p.script_lines || []).map((l, i) => `<div><strong>0${i+1}.</strong> ${esc(l)}</div>`).join("") || "本地导入视频"}</div>
+      <button class="btn btn-sm btn-primary" onclick="openProjectInView('${esc(p.id)}','publish')">选用此视频去发布</button>
+    </div>
+  `).join("");
+}
+
+function openCompareWith(pid) {
+  toggleCompareBox(true);
+  const ready = ((STATE && STATE.projects) || []).filter(p => p.video_exists);
+  if (ready.length >= 2) {
+    document.getElementById("cmp-sel-a").value = pid;
+    const other = ready.find(p => p.id !== pid);
+    if (other) document.getElementById("cmp-sel-b").value = other.id;
+  }
+  renderCompareGrid();
+}
+
+function renderScenes() {
+  const wrap = document.getElementById("scene-list");
+  const scenes = (STATE.spec && STATE.spec.scenes) || [];
+  const recs = STATE.mic_recordings || {};
+  if (!scenes.length) {
+    wrap.innerHTML = '<div class="bd-card">当前素材为本地导入的成品 MP4，可直接前往「🚀 矩阵分发台」填写五平台标题与标签发布。</div>';
+    return;
+  }
+  wrap.innerHTML = scenes.map((sc, i) => {
+    const hasMic = Boolean(recs[String(i)]);
+    const ttsVal = sc.tts_text !== undefined ? sc.tts_text : (sc.narration || "");
+    return `
+      <div class="scene-item" data-idx="${i}">
+        <div class="scene-head">
+          <span class="scene-tag">${esc(sc.kicker || ("Beat " + (i + 1)))} · [${esc(sc.type)}]</span>
+          <div style="display:flex;align-items:center;gap:5px">
+            <button class="btn btn-sm btn-dy" id="prev-btn-${i}" onclick="previewSceneLine(${i})">🔊 试听</button>
+            ${hasMic ? '<span class="pill ok" style="font-size:10px">已录真声</span><button class="btn btn-sm" onclick="clearMic(' + i + ')">恢复克隆</button>' : ''}
+            <button class="btn btn-sm btn-rec" id="rec-btn-${i}" onclick="toggleMic(${i})">🎙️ 录真声</button>
+          </div>
+        </div>
+        <div class="row-2">
+          <div>
+            <label>画面字幕</label>
+            <textarea class="sc-narration" rows="2">${esc(sc.narration || "")}</textarea>
+          </div>
+          <div>
+            <label>真人克隆读音</label>
+            <textarea class="sc-tts" rows="2" placeholder="留空则作无口播片尾卡">${esc(ttsVal)}</textarea>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function collectSpecFromUI() {
+  const spec = JSON.parse(JSON.stringify(STATE.spec || {}));
+  spec.look = document.getElementById("look-select").value || "tabletop";
+  spec.voice = document.getElementById("voice-select").value;
+  spec.rate = document.getElementById("rate-select").value;
+  spec.squeeze_pauses = document.getElementById("squeeze-select").value === "true";
+  const bb = document.getElementById("brand-badge-input").value.trim();
+  if (bb) spec.brand_badge = bb;
+
+  document.querySelectorAll(".scene-item").forEach(el => {
+    const i = parseInt(el.getAttribute("data-idx"), 10);
+    if (spec.scenes && spec.scenes[i]) {
+      spec.scenes[i].narration = el.querySelector(".sc-narration").value.trim();
+      spec.scenes[i].tts_text = el.querySelector(".sc-tts").value.trim();
+    }
+  });
+
+  spec.publish = spec.publish || {};
+  const rawDy = document.getElementById("dy-title").value.trim();
+  const tags = rawDy.match(/#[^\s#]+/g) || spec.publish.hashtags || [];
+  spec.publish.title = rawDy.replace(/#[^\s#]+/g, "").trim() || rawDy;
+  spec.publish.hashtags = tags;
+  spec.publish.pinned_comment = document.getElementById("dy-comment").value.trim();
+  return spec;
+}
+
+async function loadState(refreshMedia = true) {
+  STATE = await api("/api/state");
+  const sum = STATE.account_summary || {};
+  const dy = STATE.douyin_auth || {};
+  const accs = STATE.douyin_accounts || [];
+  const activeAccObj = accs.find(a => a.id === STATE.active_douyin_account) || accs[0] || { label: "默认主号" };
+
+  // Left Rail Account Info
+  document.getElementById("dy-acc-select").innerHTML = accs.map(a =>
+    `<option value="${esc(a.id)}" ${a.id === STATE.active_douyin_account ? "selected" : ""}>${esc(a.label)}</option>`
+  ).join("");
+  const rStat = document.getElementById("rail-dy-status");
+  rStat.textContent = dy.logged_in ? "已登录" : "待扫码";
+  rStat.className = "pill " + (dy.logged_in ? "ok" : "warn");
+  document.getElementById("rail-dy-countdown").textContent = (dy.remaining_text || "24h 扫码授权") + " · " + (dy.version || "v1.0.12");
+  document.getElementById("pill-active-acc").textContent = "当前账号：" + activeAccObj.label;
+  document.getElementById("pub-dy-acc-tag").textContent = activeAccObj.label;
+
+  // KPIs
+  document.getElementById("kpi-dy-state").textContent = dy.logged_in ? ("已授权 · " + (dy.remaining_text || "有效")) : "未登录（点左侧扫码）";
+  document.getElementById("kpi-dy-state").style.color = dy.logged_in ? "var(--emerald)" : "var(--amber)";
+  document.getElementById("kpi-dy-sub").textContent = `当前槽位：${activeAccObj.label}（共 ${accs.length} 个隔离槽位）`;
+  document.getElementById("kpi-proj-total").textContent = String(sum.total_projects || 0);
+  document.getElementById("kpi-proj-sub").textContent = `已就绪 ${sum.ready_projects || 0} · 草稿 ${sum.draft_projects || 0} · 已发布 ${sum.published_projects || 0}`;
+  document.getElementById("nav-asset-count").textContent = String(sum.total_projects || 0);
+  document.getElementById("kpi-voice-count").textContent = String((STATE.voice_library || []).length || (STATE.has_ref_voice ? 1 : 0));
+
+  // Douyin CLI Version KPI
+  const cliVerEl = document.getElementById("kpi-cli-ver");
+  if (cliVerEl) cliVerEl.textContent = dy.version || "douyin-open-cli";
+
+  // Shared Voice in Rail + Studio
+  const rm = STATE.ref_voice_meta || {};
+  if (STATE.has_ref_voice) {
+    const label = (rm.profile_label || rm.uploader || "真人样本") + ` (${rm.duration_sec || 9}s)`;
+    document.getElementById("rail-voice-name").textContent = label;
+    document.getElementById("rail-voice-tag").textContent = "真人出镜";
+    document.getElementById("ref-voice-badge").textContent = "真人出镜 · " + label;
+    const vUrl = "/media/voice/ref_voice.wav?t=" + STATE.ref_voice_mtime;
+    const rAud = document.getElementById("rail-voice-audio");
+    const sAud = document.getElementById("ref-audio-player");
+    if (!rAud.src.endsWith(vUrl)) rAud.src = vUrl;
+    if (!sAud.src.endsWith(vUrl)) sAud.src = vUrl;
+    document.getElementById("ref-audio-wrap").style.display = "flex";
+    document.getElementById("ref-meta-text").textContent = `${rm.uploader || ""} · ${rm.title || ""}`;
+    if (STATE.has_ref_frame) {
+      const fUrl = "/media/voice/ref_voice_frame.jpg?t=" + STATE.ref_voice_mtime;
+      ["rail-voice-img", "ref-frame-img"].forEach(id => {
+        const im = document.getElementById(id);
+        if (!im.src.endsWith(fUrl)) im.src = fUrl;
+        im.style.display = "block";
+      });
+    }
+  }
+
+  // Dropdowns for projects, looks, recipes, voices
+  const projs = STATE.projects || [];
+  const projOpts = projs.map(p => `<option value="${esc(p.id)}" ${p.id === STATE.active_project_id ? "selected" : ""}>[${p.status === "ready" ? "已就绪" : (p.status === "published" ? "已发布" : "草稿")}] ${esc(p.title)} (${p.duration_sec || 0}s)</option>`).join("");
+  document.getElementById("studio-proj-select").innerHTML = projOpts;
+  document.getElementById("pub-proj-select").innerHTML = projOpts;
+
+  const looks = STATE.look_options || [];
+  const lookOpts = looks.map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");
+  document.getElementById("look-select").innerHTML = lookOpts;
+  document.getElementById("new-proj-look").innerHTML = lookOpts;
+  const bdLookEl = document.getElementById("bd-look");
+  if (bdLookEl && !bdLookEl.options.length) {
+    bdLookEl.innerHTML = lookOpts;
+    bdLookEl.value = "danche_tech";
+  }
+
+  const recipes = STATE.remix_recipes || [];
+  document.getElementById("new-proj-recipe").innerHTML = recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("");
+  document.getElementById("recipe-chips").innerHTML = recipes.map(r => `<button class="chip-btn" onclick="applyRecipe('${esc(r.id)}')">${esc(r.name)}</button>`).join("");
+
+  const presets = STATE.voice_presets || [];
+  document.getElementById("voice-preset-chips").innerHTML = '<span class="sub-label">真人出镜精选：</span>' +
+    presets.map((p, i) => `<button class="chip-btn" onclick="pickVoicePreset(${i})">${esc(p.label)}</button>`).join("");
+  const vlib = STATE.voice_library || [];
+  document.getElementById("voice-lib-select").innerHTML = vlib.length
+    ? vlib.map(v => `<option value="${esc(v.id)}">${esc(v.label)} (${v.duration_sec || 9}s)</option>`).join("")
+    : '<option value="">（采集后自动入库）</option>';
+
+  // Job Pill
+  const job = STATE.job || {};
+  const jobPill = document.getElementById("pill-job");
+  jobPill.textContent = job.running ? ("运行中: " + job.message) : ("状态: " + (job.last_error || job.message || "就绪"));
+  jobPill.className = "pill " + (job.running ? "warn" : (job.last_error ? "warn" : "ok"));
+  document.getElementById("btn-render").disabled = Boolean(job.running);
+
+  renderHomeAssets();
+  renderAssetGrid();
+  syncAnalysisRecordsUI(STATE.analysis_records || [], STATE.latest_analysis || null);
+
+  if (refreshMedia && STATE.spec) {
+    document.getElementById("look-select").value = STATE.spec.look || "tabletop";
+    document.getElementById("voice-select").value = STATE.spec.voice || "clone:auto";
+    document.getElementById("rate-select").value = STATE.spec.rate || "+14%";
+    document.getElementById("squeeze-select").value = String(STATE.spec.squeeze_pauses !== false);
+    document.getElementById("brand-badge-input").value = STATE.spec.brand_badge || "";
+
+    const dur = STATE.duration_sec ? Number(STATE.duration_sec).toFixed(1) + "s" : "未合成";
+    const vm = STATE.video_meta || {};
+    document.getElementById("meta-size").textContent = (vm.size_mb ? vm.size_mb + "MB · " : "") + dur;
+    document.getElementById("meta-voice").textContent = [...new Set(STATE.audio_sources || [])].join("+") || (STATE.spec.voice || "--");
+
+    const pub = STATE.spec.publish || {};
+    document.getElementById("dy-title").value = (pub.title || "") + " " + (pub.hashtags || []).join(" ");
+    document.getElementById("dy-comment").value = pub.pinned_comment || "";
+
+    renderScenes();
+
+    const pid = STATE.active_project_id;
+    const activeProj = (STATE.projects || []).find(p => p.id === pid) || {};
+    const qTitle = document.getElementById("home-quick-title");
+    const qMeta = document.getElementById("home-quick-meta");
+    if (qTitle) qTitle.textContent = activeProj.title || (STATE.spec && STATE.spec.topic) || pid || "暂无素材";
+    if (qMeta) qMeta.textContent = (activeProj.duration_sec ? (activeProj.duration_sec + "s · " + activeProj.size_mb + "MB · ") : "未合成 · ") + (activeProj.tag || activeProj.look || "");
+
+    const vidSrc = STATE.video_exists ? `/media/projects/${pid}/video.mp4?t=${STATE.video_mtime}` : "";
+    const posSrc = `/media/projects/${pid}/cover.png?t=${STATE.video_mtime}`;
+    ["home-quick-video", "preview-video", "pub-preview-video"].forEach(id => {
+      const v = document.getElementById(id);
+      if (!v) return;
+      if (vidSrc && !v.src.endsWith(vidSrc)) { v.src = vidSrc; v.poster = posSrc; }
+      else if (!vidSrc) { v.removeAttribute("src"); v.load(); }
+    });
+    switchPreviewTab(PREVIEW_TAB);
+  }
+}
+
+async function playHomeAsset(pid) {
+  await api("/api/projects/select", { id: pid });
+  await loadState(true);
+  const hv = document.getElementById("home-quick-video");
+  if (hv && hv.getAttribute("src")) {
+    playVideoElement(hv);
+  } else {
+    toast("该素材尚未合成视频，点「编辑」进入工坊即可合成");
+  }
+}
+
+async function openProjectInView(pid, viewName) {
+  await api("/api/projects/select", { id: pid });
+  await loadState(true);
+  switchView(viewName);
+  if (viewName === "studio") {
+    switchPreviewTab("video");
+    playVideoElement(document.getElementById("preview-video"));
+  } else if (viewName === "publish") {
+    playVideoElement(document.getElementById("pub-preview-video"));
+  }
+}
+
+async function selectProjectFromDropdown(pid) {
+  await api("/api/projects/select", { id: pid });
+  await loadState(true);
+  const targetId = CURRENT_VIEW === "publish" ? "pub-preview-video" : (CURRENT_VIEW === "studio" ? "preview-video" : null);
+  if (targetId) {
+    if (CURRENT_VIEW === "studio") switchPreviewTab("video");
+    playVideoElement(document.getElementById(targetId));
+  }
+}
+
+async function createNewProject() {
+  const title = document.getElementById("new-proj-title").value.trim();
+  const recipe_id = document.getElementById("new-proj-recipe").value;
+  const look = document.getElementById("new-proj-look").value;
+  const res = await api("/api/projects/create", { title, recipe_id, look });
+  if (res.ok) {
+    document.getElementById("new-proj-title").value = "";
+    toggleNewProjectBox(false);
+    toast("已新建独立视频素材项目！直接改词或点「保存并用 onetake 合成视频」");
+    await loadState(true);
+    switchView("studio");
+  } else { toast("创建失败：" + (res.error || "")); }
+}
+
+async function uploadLocalMp4(inputEl) {
+  const file = inputEl.files && inputEl.files[0];
+  if (!file) return;
+  if (file.size > 85 * 1024 * 1024) { toast("单文件建议小于 85MB"); return; }
+  toast("正在导入本地 MP4 并自动提取首帧封面...");
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const b64 = String(reader.result).split(",")[1];
+    const title = file.name.replace(/\.mp4$/i, "");
+    const res = await api("/api/projects/upload-mp4", { title, mp4_b64: b64 });
+    inputEl.value = "";
+    if (res.ok) {
+      toast(`已导入本地视频「${title}」到视频素材库！`);
+      await loadState(true);
+    } else { toast("导入失败：" + (res.error || "")); }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function markActivePublished() {
+  const res = await api("/api/projects/update", { id: STATE.active_project_id, status: "published" });
+  if (res.ok) { toast("已将当前素材标记为「已发布」"); await loadState(false); }
+}
+
+async function deleteProjectItem(pid) {
+  if (!confirm("确定从本地视频素材库移除这条素材？")) return;
+  await api("/api/projects/delete", { id: pid });
+  toast("已移除素材");
+  await loadState(true);
+}
+
+/* ─── Account Hub & Breakdown Handlers ─── */
+async function switchDouyinAccount() {
+  await api("/api/douyin/accounts", { action: "switch", id: document.getElementById("dy-acc-select").value });
+  document.getElementById("dy-qr-box").style.display = "none";
+  toast("已切换抖音账号槽位，正在刷新状态...");
+  setTimeout(() => loadState(false), 1200);
+}
+async function createDouyinAccount() {
+  const label = prompt("请输入新抖音矩阵号名称（自动分配独立 DOUYIN_OPEN_CLI_AUTH_DIR）：", "矩阵号 2");
+  if (!label) return;
+  const r = await api("/api/douyin/accounts", { action: "create", label });
+  if (r.ok) { toast("已创建隔离账号：" + r.account.label); await loadState(false); }
+}
+function openQrModal() {
+  const m = document.getElementById("dy-qr-modal");
+  if (m) m.style.display = "flex";
+}
+function closeQrModal() {
+  const m = document.getElementById("dy-qr-modal");
+  if (m) m.style.display = "none";
+}
+async function beginDouyinLogin() {
+  toast("正在调用官方 douyin-open-cli 生成高清二维码...");
+  const res = await api("/api/douyin/login-begin", {});
+  if (res.ok && res.status === "success") {
+    document.getElementById("dy-qr-box").style.display = "none";
+    closeQrModal();
+    toast("当前抖音账号已授权，正在自动拉取作品并存档分析...");
+    await loadState(false);
+    switchAccTab("review");
+    await runDouyinReview();
+    return;
+  }
+  if (res.ok) {
+    const qUrl = "/api/douyin/qr.png?t=" + Date.now();
+    const tip = "抖音扫一扫确认 · 有效至 " + (res.expires_at || "10分钟内");
+    document.getElementById("dy-qr-box").style.display = "flex";
+    document.getElementById("dy-qr-img").src = qUrl;
+    document.getElementById("dy-qr-tip").textContent = "点击放大 · " + tip;
+    document.getElementById("dy-qr-modal-img").src = qUrl;
+    document.getElementById("dy-qr-modal-tip").textContent = tip;
+    openQrModal();
+  } else { toast("获取二维码失败：" + (res.error || "")); }
+}
+async function completeDouyinLogin() {
+  toast("正在核验官方抖音扫码授权...");
+  const r = await api("/api/douyin/login-complete", {});
+  if (r.ok) {
+    document.getElementById("dy-qr-box").style.display = "none";
+    closeQrModal();
+    toast("抖音授权成功！正在自动拉取作品与逐字稿生成存档报告...");
+    await loadState(false);
+    switchAccTab("review");
+    await runDouyinReview();
+  } else { toast("尚未检测到扫码确认，请在手机抖音点同意后再点核验"); }
+}
+async function logoutDouyin() {
+  const r = await api("/api/douyin/logout", {});
+  toast(r.ok ? "已退出当前槽位登录态" : ("退出失败：" + r.error));
+  await loadState(false);
+}
+async function checkCliUpdate() {
+  const r = await api("/api/douyin/cli-update-check", {});
+  toast((r.output || "检查完成").slice(0, 90));
+}
+
+function renderDyList(containerId, items) {
+  const el = document.getElementById(containerId);
+  if (!items || !items.length) { el.innerHTML = '<div class="bd-card">暂无数据（请先在左侧扫码登录）。</div>'; return; }
+  el.innerHTML = items.map(it => {
+    const id = it.id || it.item_id || it.aweme_id || it.video_id || "";
+    const title = it.title || it.desc || it.Title || "(无标题作品)";
+    const tag = it.media_type ? `[${it.media_type}] ` : "";
+    const stat = (it.digg !== undefined)
+      ? `👍${it.digg} · ⭐${it.collect || 0} · 💬${it.comment || 0} · ID:${id}`
+      : `ID: ${id}`;
+    return `<div class="list-item"><div style="min-width:0;flex:1"><div class="item-title">${esc(tag + String(title).slice(0, 50))}</div><div class="item-meta">${esc(stat)}</div></div><button class="btn btn-sm btn-dy" onclick="jumpToBreakdownId('${esc(id)}')">提词拆片</button></div>`;
+  }).join("");
+}
+function jumpToBreakdownId(id) {
+  switchAccTab("bd");
+  document.getElementById("bd-source").value = id;
+  extractVideoTextToBd();
+}
+async function loadMyVideos() {
+  toast("正在拉取 douyin-open-cli video list ...");
+  const r = await api("/api/douyin/my-videos", { count: 30 });
+  if (!r.ok) { toast("拉取失败：" + (r.error || "请先扫码登录")); return; }
+  const d = (r.data && r.data.data) ? r.data.data : (r.data || {});
+  renderDyList("my-videos-list", r.items || d.AwemeList || d.Items || d.list || d.videos || []);
+}
+async function loadMyFavorites() {
+  toast("正在拉取 douyin-open-cli user favorites ...");
+  const r = await api("/api/douyin/my-favorites", { count: 20 });
+  if (!r.ok) { toast("拉取失败：" + (r.error || "请先扫码登录")); return; }
+  const d = (r.data && r.data.data) ? r.data.data : (r.data || {});
+  renderDyList("my-favs-list", r.items || d.Items || d.AwemeList || d.list || d.videos || []);
+}
+function syncAnalysisRecordsUI(records, latestRec) {
+  const cntEl = document.getElementById("review-rec-count");
+  if (cntEl) cntEl.textContent = String((records || []).length);
+  const sel = document.getElementById("review-record-select");
+  if (!sel) return;
+  if (!records || !records.length) {
+    sel.innerHTML = '<option value="">（暂无历史分析存档 — 扫码登录后点击上方按钮生成）</option>';
+    document.getElementById("review-note-row").style.display = "none";
+    return;
+  }
+  const activeId = (CURRENT_ANALYSIS && records.some(x => x.id === CURRENT_ANALYSIS.id))
+    ? CURRENT_ANALYSIS.id
+    : (latestRec ? latestRec.id : records[0].id);
+  sel.innerHTML = records.map(r => {
+    const dlt = (r.digg_delta !== null && r.digg_delta !== undefined) ? ` (${r.digg_delta >= 0 ? "+" : ""}${r.digg_delta}赞)` : "";
+    const noteMark = r.note ? ` · 📝 ${r.note.slice(0, 12)}` : "";
+    return `<option value="${esc(r.id)}" ${r.id === activeId ? "selected" : ""}>[${esc(r.created_at)}] ${esc(r.acc_label)} · ${r.total_works}条作品 · 总赞${r.total_digg}${dlt}${esc(noteMark)}</option>`;
+  }).join("");
+  if (!CURRENT_ANALYSIS && latestRec) {
+    renderAnalysisRecord(latestRec);
+  }
+}
+
+function renderAnalysisRecord(rec) {
+  CURRENT_ANALYSIS = rec;
+  const box = document.getElementById("dy-review-box");
+  const noteRow = document.getElementById("review-note-row");
+  if (!rec) {
+    noteRow.style.display = "none";
+    return;
+  }
+  noteRow.style.display = "flex";
+  document.getElementById("review-note-input").value = rec.note || "";
+  const sel = document.getElementById("review-record-select");
+  if (sel && rec.id) sel.value = rec.id;
+
+  const kinds = Object.entries(rec.kind_dist || {}).map(([k, v]) => `${k} ${v}条`).join(" · ") || "暂无";
+  const diff = rec.snapshot_diff || {};
+  const diffTxt = diff.has_prev
+    ? `较 ${diff.prev_date}：赞 ${diff.digg_delta >= 0 ? "+" : ""}${diff.digg_delta} · 藏 ${diff.collect_delta >= 0 ? "+" : ""}${diff.collect_delta}`
+    : "首次基准快照";
+  const diag = rec.diagnosis_summary || {};
+  const mirror = rec.mirror || {};
+  const samples = rec.sample_diagnoses || [];
+  const rows = rec.rows || [];
+  const trend = rec.trend_series || [];
+  const alerts = rec.health_alerts || [];
+
+  const trendHtml = (() => {
+    if (!trend.length) return "";
+    const vals = trend.map(x => Number(x.total_digg || 0));
+    const maxV = Math.max(1, ...vals);
+    const minV = Math.min(0, ...vals);
+    const span = Math.max(1, maxV - minV);
+    const W = 520, H = 74, padX = 16, padY = 12;
+    const pts = trend.map((pt, i) => {
+      const x = trend.length === 1 ? W / 2 : padX + (i / (trend.length - 1)) * (W - padX * 2);
+      const y = H - padY - ((Number(pt.total_digg || 0) - minV) / span) * (H - padY * 2);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+    const dots = trend.map((pt, i) => {
+      const x = trend.length === 1 ? W / 2 : padX + (i / (trend.length - 1)) * (W - padX * 2);
+      const y = H - padY - ((Number(pt.total_digg || 0) - minV) / span) * (H - padY * 2);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#22d3ee"><title>${esc(pt.date)}: 赞${pt.total_digg} 藏${pt.total_collect}</title></circle>`;
+    }).join("");
+    const lastPt = trend[trend.length - 1];
+    return `
+      <div class="bd-card" style="border-color:rgba(34,211,238,0.32)">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="color:#67e8f9">📈 多期快照增长趋势（${trend.length} 个采样点）</strong>
+          <span class="sub-label" style="font-family:var(--mono)">最新 ${esc(lastPt.date)} · 👍${lastPt.total_digg} · ⭐${lastPt.total_collect}</span>
+        </div>
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="background:#070c18;border-radius:8px;border:1px solid rgba(148,163,184,0.16)">
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2.5" points="${pts}" />
+          ${dots}
+        </svg>
+      </div>
+    `;
+  })();
+
+  const alertsHtml = alerts.length
+    ? `
+      <div class="bd-card" style="border-color:rgba(251,113,133,0.42)">
+        <strong style="color:#fda4af">🩺 作品健康收口预警（${alerts.length} 条低播/0赞需重制）</strong>
+        ${alerts.slice(0, 4).map(a => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px">
+            <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">⚠️ <strong>${esc(a.title || "(无标题)")}</strong>（👍${a.digg}）— ${esc(a.reason)}</span>
+            ${a.id ? `<button class="btn btn-sm btn-dy" onclick="jumpToBreakdownId('${esc(a.id)}')">重制</button>` : ""}
+          </div>
+        `).join("")}
+      </div>
+    `
+    : "";
+
+  const sampleHtml = samples.length
+    ? samples.map(s => `
+      <div class="list-item" style="flex-direction:column;align-items:stretch;gap:5px;border-color:${s.role === "高赞代表" ? "rgba(52,211,153,0.45)" : "rgba(251,191,36,0.38)"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <div style="display:flex;align-items:center;gap:6px;min-width:0">
+            <span class="pill ${s.role === "高赞代表" ? "ok" : "warn"}" style="font-size:10px">${esc(s.role)}</span>
+            <span class="item-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title || "(无标题)")}</span>
+          </div>
+          <span class="sub-label" style="font-family:var(--mono);white-space:nowrap">👍${s.digg} ⭐${s.collect} 💬${s.comment}</span>
+        </div>
+        <div class="sub-label"><strong>钩子与节奏：</strong>${esc(s.hook_type)} · 约 ${s.char_count} 字 (~${s.est_sec}s) · ${esc(s.kind)} ${s.has_transcript ? "· ✅ 已含官方逐字稿" : "· 仅标题"}</div>
+        <div class="sub-label" style="color:#e2e8f0"><strong>前 3 秒：</strong>「${esc(s.first_3s)}」</div>
+        <div class="sub-label" style="color:#6ee7b7"><strong>诊断建议：</strong>${esc(s.advice)}</div>
+      </div>
+    `).join("")
+    : '<div class="sub-label">暂无作品样本可供拆解。</div>';
+
+  const rowsHtml = rows.length
+    ? rows.slice(0, 20).map(rw => `
+      <div class="list-item" style="padding:7px 9px;align-items:center">
+        <div style="flex:1;min-width:0">
+          <div class="item-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(rw["标题"] || "(无标题)")}</div>
+          <div class="item-meta">${esc(rw["发布日期"] || "")} · [${esc(rw["形态"] || "视频")}] · 👍${rw["点赞"] || 0} · ⭐${rw["收藏"] || 0} · 💬${rw["评论"] || 0} · 藏赞比 ${rw["藏赞比"] || 0} · ${esc(rw["内容分型"] || "")}</div>
+        </div>
+        <button class="btn btn-sm btn-dy" onclick="jumpToBreakdownId('${esc(rw.id || "")}')">提词二创</button>
+      </div>
+    `).join("")
+    : '<div class="sub-label">当前账号暂无已发布作品。</div>';
+
+  box.innerHTML = `
+    <div class="bd-card" style="border-color:rgba(34,211,238,0.4)">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+        <strong style="color:#67e8f9">📊 快照存档 · ${esc(rec.created_at)}（${esc(rec.acc_label || "默认主号")}）</strong>
+        <span class="pill info" style="font-size:10px">${esc(diffTxt)}</span>
+      </div>
+      <div><strong>作品数：</strong>${rec.total_works} 条 · <strong>总赞：</strong>${rec.total_digg}（中位 ${rec.median_digg}）· <strong>总收藏：</strong>${rec.total_collect} · <strong>最佳时段：</strong>${esc(rec.best_hour)}</div>
+      <div><strong>内容四分型：</strong>${esc(kinds)}</div>
+      <div><strong>收藏夹照妖镜 (${mirror.favorites_count || 0}条)：</strong>${esc((mirror.interest_tags || []).join(" ") || "暂无")}</div>
+    </div>
+
+    <div class="bd-card" style="border-color:rgba(52,211,153,0.4)">
+      <strong style="color:#6ee7b7">🎯 账号总诊断与下期处方</strong>
+      <div><strong>高赞基因：</strong>${esc(diag.winning_gene || "")}</div>
+      <div><strong>主要短板：</strong>${esc(diag.bottleneck || "")}</div>
+      <div style="margin-top:4px"><strong>下一步实操：</strong></div>
+      ${(diag.action_plan || []).map((a, i) => `<div>${i + 1}. ${esc(a)}</div>`).join("")}
+    </div>
+
+    ${trendHtml}
+    ${alertsHtml}
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="sub-label" style="font-weight:700;color:#e2e8f0">🔬 代表作品逐字稿对比拆解（高赞代表 vs 低播对照）</div>
+      ${sampleHtml}
+    </div>
+
+    <details style="background:#091020;border:1px solid var(--border);border-radius:9px;padding:8px 10px">
+      <summary style="cursor:pointer;font-size:12px;font-weight:700;color:#93c5fd">📋 查看全部作品明细 (${rows.length} 条，支持一键提词二创)</summary>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${rowsHtml}</div>
+    </details>
+  `;
+}
+
+async function runDouyinReview() {
+  const btn = document.getElementById("btn-run-review");
+  if (btn) btn.disabled = true;
+  toast("正在拉取全部作品、收藏夹与代表作官方逐字稿，并写入历史存档...");
+  const note = (document.getElementById("review-note-input") && document.getElementById("review-note-input").value) || "";
+  const r = await api("/api/douyin/review", { note });
+  if (btn) btn.disabled = false;
+  if (!r.ok) { toast("分析失败：" + (r.error || "请先扫码登录")); return; }
+  renderAnalysisRecord(r.record);
+  syncAnalysisRecordsUI(r.records || [], r.record);
+  toast("深度分析已完成并永久存档！随时可回看历史记录或导出报告");
+}
+
+async function selectAnalysisRecord(rid) {
+  if (!rid) return;
+  const r = await api("/api/douyin/analysis-records", { action: "get", id: rid });
+  if (r.ok && r.record) { renderAnalysisRecord(r.record); toast("已切换历史分析存档：" + r.record.created_at); }
+  else { toast("加载存档失败：" + (r.error || "")); }
+}
+
+async function saveCurrentAnalysisNote() {
+  if (!CURRENT_ANALYSIS || !CURRENT_ANALYSIS.id) { toast("请先生成或选中一条分析存档"); return; }
+  const note = document.getElementById("review-note-input").value.trim();
+  const r = await api("/api/douyin/analysis-records", { action: "note", id: CURRENT_ANALYSIS.id, note });
+  if (r.ok) {
+    renderAnalysisRecord(r.record);
+    syncAnalysisRecordsUI(r.records || [], r.record);
+    toast("运营备注已保存到本地存档与 Markdown 报告");
+  } else { toast("保存备注失败"); }
+}
+
+async function deleteCurrentAnalysisRecord() {
+  if (!CURRENT_ANALYSIS || !CURRENT_ANALYSIS.id) { toast("当前无选中存档"); return; }
+  if (!confirm(`确定删除存档 ${CURRENT_ANALYSIS.created_at}？`)) return;
+  const r = await api("/api/douyin/analysis-records", { action: "delete", id: CURRENT_ANALYSIS.id });
+  if (r.ok) {
+    CURRENT_ANALYSIS = r.latest || null;
+    syncAnalysisRecordsUI(r.records || [], CURRENT_ANALYSIS);
+    if (CURRENT_ANALYSIS) renderAnalysisRecord(CURRENT_ANALYSIS);
+    else document.getElementById("dy-review-box").innerHTML = '<div class="bd-card">已清空选中存档，可随时点击「🔍 一键深度分析并存档」生成新记录。</div>';
+    toast("已删除该条分析存档");
+  }
+}
+
+function exportWorksCsv() { window.open("/api/douyin/export-works.csv", "_blank"); }
+function exportProjectSrt() {
+  const pid = (STATE && STATE.active_project_id) ? ("?id=" + encodeURIComponent(STATE.active_project_id)) : "";
+  window.open("/api/projects/export.srt" + pid, "_blank");
+}
+function exportAnalysisMd() {
+  const id = CURRENT_ANALYSIS && CURRENT_ANALYSIS.id ? ("?id=" + encodeURIComponent(CURRENT_ANALYSIS.id)) : "";
+  window.open("/api/douyin/export-analysis.md" + id, "_blank");
+}
+
+async function extractVideoTextToBd() {
+  const raw = document.getElementById("bd-source").value.trim();
+  if (!raw) { toast("请先粘贴抖音口令、v.douyin.com 短链或作品 ID"); return; }
+  const r = await api("/api/douyin/video-text", { item_id: raw });
+  if (r.ok) { document.getElementById("bd-text").value = r.high_quality_text || ""; toast("官方逐字稿提取成功，可直接点「六步拆片」"); }
+  else { toast("提取失败：" + (r.error || "非本人视频请直接点「⚡ 离线扒稿+拆片」")); }
+}
+async function runBreakdown(useOfflineAsr = false) {
+  const btn = document.getElementById("btn-bd-run");
+  const btnOff = document.getElementById("btn-bd-offline");
+  if (btn) btn.disabled = true;
+  if (btnOff) btnOff.disabled = true;
+  const look = (document.getElementById("bd-look") && document.getElementById("bd-look").value) || "danche_tech";
+  const sampleVoice = Boolean(document.getElementById("bd-steal-voice") && document.getElementById("bd-steal-voice").checked);
+  if (useOfflineAsr) toast("正在拉取对标音轨并执行免费离线 ASR 扒稿" + (sampleVoice ? " + 采 9s 真人原声..." : "..."));
+  const ep = useOfflineAsr ? "/api/competitor/clone-pipeline" : "/api/breakdown";
+  const r = await api(ep, {
+    source: document.getElementById("bd-source").value.trim(),
+    pasted_text: document.getElementById("bd-text").value.trim(),
+    look,
+    sample_voice: sampleVoice,
+    use_offline_asr: useOfflineAsr,
+  });
+  if (btn) btn.disabled = false;
+  if (btnOff) btnOff.disabled = false;
+  if (!r.ok) { toast(r.error || "拆解失败"); return; }
+  if (r.transcript) document.getElementById("bd-text").value = r.transcript;
+  if (r.voice_sampled) {
+    toast(`已同步采集「${r.voice_sampled.uploader || "对标博主"}」(${r.voice_sampled.duration_sec}s) 入全局声线库！`);
+    await loadState(false);
+  }
+  LAST_BREAKDOWN = r;
+  const st = r.steps;
+  const opp = r.opportunity_score || {};
+  const dims = opp.dimensions || {};
+  const box = document.getElementById("bd-result");
+  box.style.display = "flex";
+  box.innerHTML = `
+    <div class="bd-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+        <strong style="color:#6ee7b7">✅ 六步拆片 · ${esc(r.meta.title || "")}</strong>
+        <div style="display:flex;gap:6px;align-items:center">
+          ${opp.total !== undefined ? `<span class="pill ok" style="font-family:var(--mono)">${opp.total}/100 · ${esc(opp.grade || "")}</span>` : ""}
+          ${r.srt_text ? `<button class="btn btn-sm btn-dy" onclick="copyBreakdownSrt()">📋 复制 .SRT</button>` : ""}
+          <button class="btn btn-primary btn-sm" onclick="saveBreakdownAsNewProject()">➕ 按所选风格存为新素材</button>
+        </div>
+      </div>
+      ${opp.total !== undefined ? `<div class="sub-label" style="font-family:var(--mono);color:#bae6fd">五维评分：前3秒 ${dims.hook_power || 0}/20 · 锚点密度 ${dims.info_density || 0}/20 · 节奏 ${dims.pace_fit || 0}/20 · 真人感 ${dims.human_tone || 0}/20 · 收藏价值 ${dims.save_value || 0}/20</div>` : ""}
+      <div><strong>① 前3秒钩子：</strong>${esc(st["1_hook"].type)} — 「${esc(st["1_hook"].first_3s)}」</div>
+      <div><strong>② 语速密度：</strong>${st["2_pace"].char_count} 字（约 ${st["2_pace"].est_sec}s）· ${esc(st["2_pace"].verdict)}</div>
+      <div><strong>③ 数据锚点：</strong>${esc((st["3_anchors"] || []).join(" / ") || "无")}</div>
+      <div><strong>④ 去 AI 味建议：</strong>${esc(st["6_advice"])}</div>
+    </div>
+  `;
+}
+function copyBreakdownSrt() {
+  if (!LAST_BREAKDOWN || !LAST_BREAKDOWN.srt_text) return;
+  navigator.clipboard.writeText(LAST_BREAKDOWN.srt_text).then(() => toast("已复制离线转写 .SRT 字幕"));
+}
+async function saveBreakdownAsNewProject() {
+  if (!LAST_BREAKDOWN || !LAST_BREAKDOWN.remix_scenes) return;
+  const title = (LAST_BREAKDOWN.meta && LAST_BREAKDOWN.meta.title) || "爆款拆解二创短片";
+  const look = LAST_BREAKDOWN.target_look || (document.getElementById("bd-look") && document.getElementById("bd-look").value) || "danche_tech";
+  const r = await api("/api/projects/create", { title, scenes: LAST_BREAKDOWN.remix_scenes, look });
+  if (r.ok) { toast("已按「" + look + "」风格保存为独立视频素材项目！"); await loadState(true); switchView("studio"); }
+}
+
+/* ─── Studio, Voice, Mic, Publish Handlers ─── */
+function pickVoicePreset(idx) {
+  const p = (STATE.voice_presets || [])[idx];
+  if (!p) return;
+  document.getElementById("yt-voice-source").value = p.url;
+  document.getElementById("yt-voice-start").value = p.start_sec;
+  toast(`已填入「${p.uploader}」真人出镜片段`);
+}
+async function sampleYoutubeVoice() {
+  const btn = document.getElementById("btn-sample-yt");
+  const source = document.getElementById("yt-voice-source").value.trim();
+  const start_sec = parseInt(document.getElementById("yt-voice-start").value || "90", 10);
+  const preset = (STATE.voice_presets || []).find(p => p.url === source);
+  btn.disabled = true;
+  toast("正在采集 9 秒真人出镜原声并同步到全局声线库...");
+  const r = await api("/api/clone/sample-youtube", { source, start_sec, duration_sec: 9, profile_id: preset ? preset.id : "", profile_label: preset ? preset.label : "" });
+  btn.disabled = false;
+  toast(r.ok ? `已采集「${r.uploader || "真人"}」(${r.duration_sec}s) 入库` : ("采集失败：" + r.error));
+  if (r.ok) await loadState(false);
+}
+async function activateSavedVoice() {
+  const id = document.getElementById("voice-lib-select").value;
+  if (!id) return;
+  const r = await api("/api/voices/activate", { id });
+  toast(r.ok ? ("已切换全局声线：" + id) : ("切换失败：" + r.error));
+  if (r.ok) await loadState(false);
+}
+async function previewSceneLine(idx) {
+  const el = document.querySelector(`.scene-item[data-idx="${idx}"]`);
+  const text = (el.querySelector(".sc-tts").value || el.querySelector(".sc-narration").value).trim();
+  if (!text) return;
+  const btn = document.getElementById("prev-btn-" + idx);
+  btn.disabled = true;
+  toast(`正在用全局真人声线试听第 ${idx + 1} 幕...`);
+  const r = await api("/api/clone/preview", { text, voice: document.getElementById("voice-select").value });
+  btn.disabled = false;
+  if (r.ok) {
+    document.getElementById("line-preview-wrap").style.display = "flex";
+    document.getElementById("line-preview-label").textContent = `第 ${idx + 1} 幕试听 (${r.engine})：`;
+    const aud = document.getElementById("line-preview-audio");
+    aud.src = r.url; aud.play().catch(() => {});
+  } else { toast("试听失败：" + r.error); }
+}
+async function applyRecipe(rid) {
+  const r = await api("/api/apply-recipe", { recipe_id: rid, look: document.getElementById("look-select").value });
+  if (r.ok) { toast("已套用配方到当前视频素材"); await loadState(true); }
+}
+async function saveSpecOnly() {
+  const r = await api("/api/save-spec", collectSpecFromUI());
+  toast(r.ok ? "当前素材台本与抖音文案已保存" : ("保存失败：" + r.error));
+  await loadState(false);
+}
+async function saveAndRender() {
+  await api("/api/save-spec", collectSpecFromUI());
+  const r = await api("/api/render", {});
+  if (!r.ok) { toast(r.error || "启动渲染失败"); return; }
+  toast("正在后台用 onetake 动效引擎与真人克隆声合成视频...");
+  pollUntilIdle();
+}
+function pollUntilIdle() {
+  clearInterval(window.__pollTimer);
+  window.__pollTimer = setInterval(async () => {
+    await loadState(false);
+    if (!STATE.job.running) {
+      clearInterval(window.__pollTimer);
+      await loadState(true);
+      toast(STATE.job.last_error ? ("出错：" + STATE.job.last_error) : (STATE.job.message || "任务完成！"));
+    }
+  }, 2200);
+}
+async function toggleMic(idx) {
+  const btn = document.getElementById("rec-btn-" + idx);
+  if (RECORDER && RECORDER.state === "recording") { RECORDER.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    REC_CHUNKS = []; REC_IDX = idx;
+    RECORDER = new MediaRecorder(stream);
+    RECORDER.ondataavailable = e => { if (e.data.size > 0) REC_CHUNKS.push(e.data); };
+    RECORDER.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const b64 = String(reader.result).split(",")[1];
+        const r = await api("/api/upload-scene-audio", { scene_idx: REC_IDX, ext: "webm", audio_b64: b64 });
+        toast(r.ok ? `第 ${REC_IDX + 1} 幕真声已保存` : ("保存失败：" + r.error));
+        await loadState(true);
+      };
+      reader.readAsDataURL(new Blob(REC_CHUNKS, { type: "audio/webm" }));
+    };
+    RECORDER.start(); btn.classList.add("recording"); btn.textContent = "⏹ 停止";
+  } catch (e) { toast("无法访问麦克风：" + e.message); }
+}
+async function clearMic(idx) { await api("/api/upload-scene-audio", { scene_idx: idx, clear: true }); await loadState(true); }
+async function openDouyinCreator() { await api("/api/douyin/open-creator", {}); toast("已打开抖音创作者中心"); }
+async function openFolder() { await api("/api/open-folder", {}); }
+function copyText(id) { navigator.clipboard.writeText(document.getElementById(id).value); toast("已复制"); }
+function copyFullDouyinPack() {
+  const t = document.getElementById("dy-title").value.trim();
+  const c = document.getElementById("dy-comment").value.trim();
+  navigator.clipboard.writeText(c ? `${t}\n\n【置顶评论】\n${c}` : t);
+  toast("已复制抖音标题话题 + 置顶评论");
+}
+
+loadState(true);
+</script>
+</body>
+</html>

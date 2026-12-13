@@ -1,0 +1,110 @@
+{
+  "topic": "老 3080 20G 反杀 4090 · 千问4 隐藏 560 亿词表 (单车酒吧搞机社风)",
+  "brand_badge": "实测平台：8745H + 外接 3080 20G",
+  "look": "danche_tech",
+  "voice": "clone:auto",
+  "rate": "+10%",
+  "pitch": "+0Hz",
+  "sfx": false,
+  "squeeze_pauses": true,
+  "intro_pad_sec": 0.15,
+  "pause_sec": 0.18,
+  "outro_pad_sec": 0.45,
+  "cover": {
+    "tag": "4090 反杀实测",
+    "kicker_num": "220 tok/s",
+    "headline_html": "老 3080 反杀<br/><span>一万六 4090</span>",
+    "subtitle": "撑死懂架构的，饿死只会堆显存的",
+    "pills": [
+      "4090: 90字/秒",
+      "3080: 220字/秒",
+      "560亿冷热分流"
+    ],
+    "footer": "RTX 3080 20G · STRATA 0.1.75"
+  },
+  "publish": {
+    "title": "老3080 20G反杀一万六的4090！千问4-35B藏着205亿词表，搞本地部署撑死懂架构的，饿死只会堆显存的",
+    "hashtags": [
+      "#硬件配置",
+      "#本地部署",
+      "#千问4",
+      "#RTX3080",
+      "#AI大模型",
+      "#显卡实测"
+    ],
+    "pinned_comment": "实测平台：8745H 小主机 + 外接 3080 20G（6.6G PCIe 通道），Strata 0.1.75 把 3.8B 热脑锁显存、20.5B N-gram 词表卸载内存，吃字峰值 3712、吐字最高 220。避坑记住关掉报错的旧版 DFlash2，直接 --mtp-q4 all --spec 5！"
+  },
+  "scenes": [
+    {
+      "id": "wechat",
+      "type": "wechat_hook",
+      "green_tag": "装机群实情",
+      "right_note": "本地大模型部署避坑",
+      "bubbles": [
+        "社长，今天问了做装机的哥们",
+        "他说跑千问4 35B至少得上4090",
+        "你那张外接老3080才6.6G小水管",
+        "跑起来肯定卡成PPT"
+      ],
+      "reply": "实测220字/秒，反杀他一万六的4090两倍多",
+      "verdict": "嘴上说着老卡不行，看完架构拆解全老实了",
+      "narration": "有粉丝跑来问我：装机哥们说跑千问四至少得上 4090，你那张老 3080 还是外接小水管，肯定卡成 PPT。结果我实测一把，直接把一万六的 4090 反杀了两倍多。",
+      "tts_text": "有粉丝跑来问我，装机哥们说跑千问四至少得上四零九零，你那张老三零八零还是外接小水管，肯定卡成PPT。结果我实测一把，直接把一万六的四零九零反杀了两倍多。"
+    },
+    {
+      "id": "pcb",
+      "type": "pcb_anatomy",
+      "green_tag": "权重拆解",
+      "right_note": "表面 35B · 实际 560 亿",
+      "good_title": "3.8B 热专家核心",
+      "hot_badge": "VRAM 显存锁死",
+      "hot_die": "GA102 · 3.8B HOT MOE",
+      "hot_chip": "HOT",
+      "good_note": "99.6% 高频推理命中，稳稳锁在老 3080 20G 显存里",
+      "bad_title": "20.5B 隐藏词表权重",
+      "cold_badge": "DDR5 内存卸载",
+      "cold_die": "20.5B N-GRAM TABLE",
+      "cold_chip": "2G",
+      "bad_note": "全网没讲透的死记硬背词表，傻傻全塞显存多大的卡都爆",
+      "big_formula": "3.8B <span>+ 20.5B</span>",
+      "formula_sub": "拆开共 560 亿参数 · 必须冷热分流",
+      "narration": "很多人不知道，千问四表面叫 35B，拆开其实是 560 亿参数，背面还藏了 205 亿死记硬背的词表。傻傻全往显存里硬塞，多大的卡都得爆。",
+      "tts_text": "很多人不知道，千问四表面叫三十五B，拆开其实是五百六十亿参数，背面还藏了两百零五亿死记硬背的词表。傻傻全往显存里硬塞，多大的卡都得爆。"
+    },
+    {
+      "id": "pk",
+      "type": "gpu_pk",
+      "green_tag": "真机实测PK",
+      "right_note": "Qwen4-35B-A3B 同模型对比",
+      "left_gpu": "RTX 4090 24G",
+      "right_gpu": "外接 RTX 3080 20G",
+      "left_arch": "传统全塞显存",
+      "right_arch": "Strata 冷热分流",
+      "left_price": "¥16,XXX",
+      "right_price": "¥3,XXX",
+      "left_val": 90,
+      "right_val": 220,
+      "speed_unit": "tok/s 吐字",
+      "banner_text": "吃字峰值 3,712 tok/s · 显存命中 99.6%",
+      "banner_pill": "+144% 反杀",
+      "narration": "油管拿一万六的 4090 传统跑法每秒才 90 个字。我用 Strata 把词表扔进内存，只把 38 亿热脑锁进三千块的老 3080，吃字三千七，吐字直接干到 220。",
+      "tts_text": "油管拿一万六的四零九零传统跑法每秒才九十个字。我用Strata把词表扔进内存，只把三十八亿热脑锁进三千块的老三零八零，吃字三千七，吐字直接干到二百二十。"
+    },
+    {
+      "id": "cta",
+      "type": "checklist_cta",
+      "green_tag": "避坑三条铁律",
+      "right_note": "该省省 · 该花花",
+      "terminal_title": "strata 0.1.75 · port 8084",
+      "command": "strata --serve --pack smx3_xl --kv int8 --mtp-q4 all --spec 5",
+      "rules": [
+        "千万别开旧版 DFlash2，形状未适配直接报错",
+        "直接开原生 --mtp-q4 all --spec 5，显存仅占 347M",
+        "词表扔内存热脑锁显存，显存命中率稳在 99.6%"
+      ],
+      "cta": "搞本地部署，<span>撑死懂架构的，饿死只会堆显存的</span>",
+      "narration": "搞本地部署，撑死懂架构的，饿死只会堆显存的。记得关掉旧版 DFlash2 直接开原生 MTP，完整启动命令我放评论区了。",
+      "tts_text": "搞本地部署，撑死懂架构的，饿死只会堆显存的。记得关掉旧版DFlash2直接开原生MTP，完整启动命令我放评论区了。"
+    }
+  ]
+}

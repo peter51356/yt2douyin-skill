@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · onetake Editorial Motion Stage (1080x1920)</title>
+<style>
+  :root {
+    --ground: #f2efe9;
+    --deep: #e3dfd7;
+    --card: #ffffff;
+    --line: #d5d0c6;
+    --mute: #767269;
+    --ink: #1b1a18;
+    --accent: #ff5a36;
+    --accent2: #17a05e;
+    --code-bg: #161614;
+    --code-ink: #f4f1ea;
+    --sub-bg: #1b1a18;
+    --sub-ink: #f8f6f0;
+    --hi-bg: #ffe066;
+    --hi-ink: #161614;
+    --shadow: 0 22px 48px rgba(27, 26, 24, 0.08), 0 2px 6px rgba(27, 26, 24, 0.05);
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+    --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--ground);
+  }
+
+  /* Continuous 2D Architectural World Plane (pure 2D translate3d + scale, zero 3D blur) */
+  #world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4400px;
+    height: 7600px;
+    transform-origin: 0 0;
+    will-change: transform;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 120px 120px;
+    background-position: 64px 80px;
+  }
+
+  /* Soft ambient paper wash over the drafting grid so 70% of frame breathes */
+  #world::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 30% 20%, transparent 0%, var(--ground) 72%);
+    opacity: 0.42;
+    pointer-events: none;
+  }
+
+  #carrier-svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4400px;
+    height: 7600px;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  /* Each beat station sits cleanly inside Douyin safe width (868px: left 64 -> right 148) */
+  .station {
+    position: absolute;
+    width: 868px;
+    height: 1240px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 34px;
+  }
+
+  .st-coord {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--mute);
+    border-bottom: 1.5px solid var(--line);
+    padding-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .st-coord .dot-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+  }
+
+  .st-coord .dot-sq {
+    width: 11px;
+    height: 11px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* Masked editorial text reveal */
+  .mask-wrap {
+    overflow: hidden;
+    display: block;
+  }
+
+  .mask-inner {
+    display: block;
+    will-change: transform, opacity;
+  }
+
+  /* Station Type 1: Editorial Impact Poster (punch_split / hero_stat) */
+  .ed-myth-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 8px 0;
+  }
+
+  .ed-myth-text {
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--mute);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+
+  .ed-strike-rule {
+    position: absolute;
+    left: -6px;
+    top: 52%;
+    height: 7px;
+    background: var(--accent);
+    transform-origin: left center;
+    border-radius: 2px;
+  }
+
+  .ed-giant-hero {
+    font-size: 164px;
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+    word-break: keep-all;
+  }
+
+  .ed-giant-hero.long-hero {
+    font-size: 122px;
+    line-height: 1.04;
+  }
+
+  .ed-accent-bar {
+    height: 6px;
+    width: 140px;
+    background: var(--accent);
+    transform-origin: left center;
+  }
+
+  .ed-spec-strip {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-left: 8px solid var(--accent);
+    padding: 28px 34px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ed-spec-k {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--mute);
+    text-transform: uppercase;
+  }
+
+  .ed-spec-v {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+
+  /* Station Type 2: Architectural Split Sheet (versus_pill / architecture_flow) */
+  .split-sheet {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .split-half {
+    padding: 48px 44px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .split-half.old-side {
+    background: var(--deep);
+    border-bottom: 1.5px solid var(--line);
+  }
+
+  .split-half.new-side {
+    background: var(--card);
+    border-left: 10px solid var(--accent2);
+  }
+
+  .split-tag {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .split-half.old-side .split-tag { color: var(--accent); }
+  .split-half.new-side .split-tag { color: var(--accent2); }
+
+  .split-title-wrap {
+    position: relative;
+    display: inline-block;
+    align-self: flex-start;
+  }
+
+  .split-title {
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .split-half.old-side .split-title {
+    color: var(--mute);
+  }
+
+  .split-note {
+    font-size: 31px;
+    font-weight: 600;
+    color: var(--mute);
+    line-height: 1.4;
+  }
+
+  .split-half.new-side .split-note {
+    color: var(--ink);
+  }
+
+  /* Station Type 3: Swiss Odometer Metrics (speed_gauges / benchmark_bars) */
+  .metric-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .metric-sheet {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    padding: 42px 44px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+  }
+
+  .metric-sheet.primary-win {
+    border-top: 8px solid var(--accent2);
+  }
+
+  .metric-sheet:not(.primary-win) {
+    border-top: 8px solid var(--ink);
+  }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--mute);
+    text-transform: uppercase;
+  }
+
+  .metric-num {
+    font-family: var(--font-mono);
+    font-size: 136px;
+    font-weight: 900;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .metric-sheet.primary-win .metric-num {
+    color: var(--accent2);
+  }
+
+  .metric-bar-track {
+    width: 100%;
+    height: 12px;
+    background: var(--deep);
+    overflow: hidden;
+  }
+
+  .metric-bar-fill {
+    height: 100%;
+    background: var(--ink);
+    transform-origin: left center;
+  }
+
+  .metric-sheet.primary-win .metric-bar-fill {
+    background: var(--accent2);
+  }
+
+  .metric-sub {
+    font-size: 29px;
+    font-weight: 700;
+    color: var(--mute);
+    line-height: 1.35;
+  }
+
+  /* Station Type 4: Matte Ink Code Spec + Kinetic Highlighter Takeaway (clean_cmd / terminal_cmd) */
+  .ink-terminal {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 38px 38px 42px;
+    box-shadow: 0 28px 60px rgba(22, 22, 20, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    border-top: 6px solid var(--accent);
+  }
+
+  .ink-term-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 700;
+    color: #9e9b93;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    padding-bottom: 16px;
+    letter-spacing: 0.06em;
+  }
+
+  .ink-term-cmd {
+    font-family: var(--font-mono);
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #ffffff;
+    word-break: break-word;
+  }
+
+  .ink-prompt {
+    color: var(--accent);
+    margin-right: 12px;
+  }
+
+  .ink-cursor {
+    display: inline-block;
+    width: 15px;
+    height: 30px;
+    background: var(--accent);
+    vertical-align: -4px;
+    margin-left: 5px;
+  }
+
+  .ink-out-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+  }
+
+  .ink-out {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    line-height: 1.42;
+    color: #d6d3cb;
+  }
+
+  .ink-out .ok {
+    color: #4ade80;
+    font-weight: 800;
+  }
+
+  .ed-takeaway {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    padding: 34px 36px;
+    box-shadow: var(--shadow);
+    font-size: 38px;
+    font-weight: 900;
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  /* onetake rule: local emphasis = color block painting across words (never underline/emoji) */
+  .ed-takeaway span {
+    position: relative;
+    display: inline;
+    padding: 2px 10px;
+    background: var(--hi-bg);
+    color: var(--hi-ink);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Fixed Minimal HUD Overlay (strictly outside Douyin right 148px & bottom 315px) */
+  .hud-top {
+    position: absolute;
+    top: 62px;
+    left: 64px;
+    right: 148px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  .hud-progress {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .seg-track {
+    flex: 1;
+    height: 5px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .seg-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--ink);
+  }
+
+  .hud-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--mute);
+  }
+
+  .hud-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink);
+  }
+
+  .hud-dot {
+    width: 9px;
+    height: 9px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  /* Editorial Subtitle Zone (above Douyin bottom 315px) */
+  .subtitle-zone {
+    position: absolute;
+    left: 64px;
+    right: 148px;
+    bottom: 332px;
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .subtitle-bar {
+    background: var(--sub-bg);
+    color: var(--sub-ink);
+    padding: 20px 28px;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.36;
+    letter-spacing: -0.015em;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
+    border-left: 7px solid var(--accent);
+    max-width: 100%;
+  }
+
+  .subtitle-bar .hl {
+    background: var(--hi-bg);
+    color: var(--hi-ink);
+    padding: 0 7px;
+    margin: 0 2px;
+  }
+
+  /* Swiss Editorial Cover Poster Mode (9:16 with central 3:4 safe crop 840x1120) */
+  #cover-mode {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: var(--ground);
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 120px 120px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 64px;
+  }
+
+  .cover-poster {
+    width: 920px;
+    min-height: 1020px;
+    background: var(--card);
+    border: 2px solid var(--ink);
+    box-shadow: 18px 18px 0 var(--ink);
+    padding: 62px 58px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .cover-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 22px;
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .cover-tag-box {
+    background: var(--accent);
+    color: #ffffff;
+    padding: 8px 18px;
+    font-family: var(--font-sans);
+    font-size: 26px;
+    font-weight: 900;
+  }
+
+  .cover-kicker-num {
+    font-family: var(--font-mono);
+    font-size: 156px;
+    font-weight: 900;
+    line-height: 0.94;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+  }
+
+  .cover-headline {
+    font-size: 92px;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+
+  .cover-headline span {
+    background: var(--hi-bg);
+    color: var(--hi-ink);
+    padding: 0 12px;
+  }
+
+  .cover-sub {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--mute);
+    line-height: 1.35;
+  }
+
+  .cover-spec-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .cover-spec-cell {
+    padding: 20px 14px;
+    text-align: center;
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--ink);
+    border-right: 1.5px solid var(--line);
+  }
+
+  .cover-spec-cell:last-child { border-right: none; }
+
+  .cover-footer {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--mute);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="video-mode">
+    <div id="world">
+      <svg id="carrier-svg" viewBox="0 0 4400 7600"></svg>
+      <div id="stations-root"></div>
+    </div>
+
+    <div class="hud-top">
+      <div class="hud-progress" id="progress-segments"></div>
+      <div class="hud-meta">
+        <span class="hud-brand"><span class="hud-dot"></span><span id="brand-badge">YT2DOUYIN</span></span>
+        <span id="scene-counter">01 / 04</span>
+      </div>
+    </div>
+
+    <div class="subtitle-zone">
+      <div class="subtitle-bar" id="subtitle-text"></div>
+    </div>
+  </div>
+
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  /* onetake curated color palettes (looks/looks.json) */
+  const LOOKS = {
+    tabletop: {
+      ground: "#f2efe9", deep: "#e3dfd7", card: "#ffffff", line: "#d5d0c6",
+      mute: "#767269", ink: "#1b1a18", accent: "#ff5a36", accent2: "#17a05e",
+      codeBg: "#161614", codeInk: "#f4f1ea", subBg: "#1b1a18", subInk: "#f8f6f0",
+      hiBg: "#ffe066", hiInk: "#161614",
+    },
+    paper: {
+      ground: "#f8f8f6", deep: "#ededea", card: "#ffffff", line: "#e0e0db",
+      mute: "#7c7c77", ink: "#161616", accent: "#17a05e", accent2: "#17a05e",
+      codeBg: "#161616", codeInk: "#f8f8f6", subBg: "#161616", subInk: "#ffffff",
+      hiBg: "#c9f7dc", hiInk: "#0e3d24",
+    },
+    ultramarine: {
+      ground: "#3548ec", deep: "#2132c9", card: "#293bd9", line: "#5a6bf5",
+      mute: "#c2c9ff", ink: "#ffffff", accent: "#ffd84a", accent2: "#ffd84a",
+      codeBg: "#11196b", codeInk: "#ffffff", subBg: "#0d1459", subInk: "#ffffff",
+      hiBg: "#ffd84a", hiInk: "#11196b",
+    },
+    dusk: {
+      ground: "#15131c", deep: "#0c0a12", card: "#1f1c29", line: "#353144",
+      mute: "#9691a6", ink: "#efece6", accent: "#7c6cff", accent2: "#34d399",
+      codeBg: "#0c0a12", codeInk: "#efece6", subBg: "#262235", subInk: "#efece6",
+      hiBg: "#f4c64f", hiInk: "#15131c",
+    },
+  };
+
+  /* Deterministic onetake motion curves (from lib/motion.js) */
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const EXPO = 1 - Math.pow(2, -10);
+  const ease = {
+    expoOut: u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * u)) / EXPO),
+    expoIn: u => (u <= 0 ? 0 : u >= 1 ? 1 : (Math.pow(2, 10 * u) - 1) / 1023),
+    expoInOut: u => (u < 0.5 ? ease.expoIn(2 * u) / 2 : 1 - ease.expoIn(2 - 2 * u) / 2),
+    cubicOut: u => 1 - Math.pow(1 - clamp(u), 3),
+    sineInOut: u => -(Math.cos(Math.PI * clamp(u)) - 1) / 2,
+  };
+  const tween = (t, t0, t1, fn = ease.expoOut) => fn(seg(t, t0, t1));
+  const ring = (tau, decay = 9, omega = 24) => (tau <= 0 ? 0 : Math.exp(-decay * tau) * Math.sin(omega * tau));
+
+  /* Continuous architectural station layout on #world (zero neighbor bleed inside 1080x1920 frame) */
+  const STATION_COORDS = [
+    { x: 64,   y: 165 },
+    { x: 1460, y: 1200 },
+    { x: 140,  y: 2360 },
+    { x: 1460, y: 3440 },
+    { x: 140,  y: 4580 },
+  ];
+
+  let SPEC = null;
+  let STATIONS = [];
+  let CARRIERS = [];
+
+  function applyLook(name) {
+    const L = LOOKS[name] || LOOKS.tabletop;
+    const root = document.documentElement.style;
+    root.setProperty("--ground", L.ground);
+    root.setProperty("--deep", L.deep);
+    root.setProperty("--card", L.card);
+    root.setProperty("--line", L.line);
+    root.setProperty("--mute", L.mute);
+    root.setProperty("--ink", L.ink);
+    root.setProperty("--accent", L.accent);
+    root.setProperty("--accent2", L.accent2);
+    root.setProperty("--code-bg", L.codeBg);
+    root.setProperty("--code-ink", L.codeInk);
+    root.setProperty("--sub-bg", L.subBg);
+    root.setProperty("--sub-ink", L.subInk);
+    root.setProperty("--hi-bg", L.hiBg);
+    root.setProperty("--hi-ink", L.hiInk);
+  }
+
+  function cleanText(s) {
+    return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖]/gu, "").trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function formatSubtitle(text, highlights) {
+    let html = escapeHtml(text);
+    (highlights || []).forEach(h => {
+      if (!h) return;
+      const re = new RegExp(escapeHtml(h).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+      html = html.replace(re, `<span class="hl">${escapeHtml(h)}</span>`);
+    });
+    return html;
+  }
+
+  function buildStationHtml(scene, idx) {
+    const tag = escapeHtml(cleanText(scene.kicker || `0${idx + 1} / BRIEF`));
+    const head = `
+      <div class="st-coord">
+        <span class="dot-mark"><span class="dot-sq"></span>${tag}</span>
+        <span>FRAME 0${idx + 1}</span>
+      </div>
+    `;
+
+    if (scene.type === "punch_split" || scene.type === "hero_stat") {
+      const myth = cleanText(scene.myth || scene.subtitle || "");
+      const hero = cleanText(scene.hero || scene.stat_number || scene.title || "");
+      const badge = cleanText(scene.badge || scene.stat_label || "");
+      const isLong = hero.length > 7;
+      return `
+        ${head}
+        <div class="ed-myth-box" data-role="myth">
+          <div class="ed-myth-text">${escapeHtml(myth)}</div>
+          <div class="ed-strike-rule" data-role="strike"></div>
+        </div>
+        <div class="mask-wrap">
+          <div class="mask-inner ed-giant-hero ${isLong ? "long-hero" : ""}" data-role="hero">${escapeHtml(hero)}</div>
+        </div>
+        <div class="ed-accent-bar" data-role="accent-bar"></div>
+        <div class="ed-spec-strip" data-role="spec-strip">
+          <div class="ed-spec-k">VERIFIED SIGNAL</div>
+          <div class="ed-spec-v">${escapeHtml(badge)}</div>
+        </div>
+      `;
+    }
+
+    if (scene.type === "versus_pill" || scene.type === "architecture_flow") {
+      const badTitle = cleanText(scene.bad_title || (scene.nodes && scene.nodes[0] && scene.nodes[0].title) || "传统方案");
+      const badNote = cleanText(scene.bad_note || (scene.nodes && scene.nodes[0] && scene.nodes[0].desc) || "");
+      const goodTitle = cleanText(scene.good_title || (scene.nodes && scene.nodes[1] && scene.nodes[1].title) || "新架构");
+      const goodNote = cleanText(scene.good_note || (scene.nodes && scene.nodes[1] && scene.nodes[1].desc) || "");
+      return `
+        ${head}
+        <div class="split-sheet" data-role="split-sheet">
+          <div class="split-half old-side" data-role="old-half">
+            <div class="split-tag">01 · OLD PARADIGM</div>
+            <div class="split-title-wrap">
+              <div class="split-title">${escapeHtml(badTitle)}</div>
+              <div class="ed-strike-rule" data-role="strike"></div>
+            </div>
+            <div class="split-note">${escapeHtml(badNote)}</div>
+          </div>
+          <div class="split-half new-side" data-role="new-half">
+            <div class="split-tag">02 · BREAKTHROUGH</div>
+            <div class="split-title">${escapeHtml(goodTitle)}</div>
+            <div class="split-note">${escapeHtml(goodNote)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (scene.type === "speed_gauges" || scene.type === "benchmark_bars") {
+      const gauges = scene.gauges || (scene.bars || []).slice(0, 2).map(b => ({
+        label: b.label, value: b.score, suffix: "", sub: scene.subtitle || "", green: Boolean(b.winner)
+      }));
+      const itemsHtml = gauges.map((g, gIdx) => `
+        <div class="metric-sheet ${g.green ? "primary-win" : ""}" data-role="metric" data-midx="${gIdx}">
+          <div class="metric-label">${escapeHtml(cleanText(g.label || ""))}</div>
+          <div class="metric-num" data-val="${Number(g.value || 0)}" data-prefix="${escapeHtml(g.prefix || "")}" data-suffix="${escapeHtml(g.suffix || "")}">0</div>
+          <div class="metric-bar-track"><div class="metric-bar-fill" data-role="mbar" data-pct="${g.green ? 100 : 76}"></div></div>
+          <div class="metric-sub">${escapeHtml(cleanText(g.sub || ""))}</div>
+        </div>
+      `).join("");
+      return `${head}<div class="metric-stack">${itemsHtml}</div>`;
+    }
+
+    /* clean_cmd / terminal_cmd */
+    const outputsHtml = (scene.outputs || []).map((line, oIdx) =>
+      `<div class="ink-out" data-role="term-out" data-oidx="${oIdx}">${line}</div>`
+    ).join("");
+    return `
+      ${head}
+      <div class="ink-terminal" data-role="terminal">
+        <div class="ink-term-head">
+          <span>${escapeHtml(scene.terminal_title || "SYSTEM SPEC")}</span>
+          <span>LIVE TRACE</span>
+        </div>
+        <div class="ink-term-cmd">
+          <span class="ink-prompt">&gt;</span><span data-role="typed-cmd" data-full="${escapeHtml(scene.command || "")}"></span><span class="ink-cursor" data-role="cursor"></span>
+        </div>
+        <div class="ink-out-list">${outputsHtml}</div>
+      </div>
+      ${scene.cta ? `<div class="ed-takeaway" data-role="takeaway">${scene.cta}</div>` : ""}
+    `;
+  }
+
+  window.__loadSpec = function(spec) {
+    SPEC = spec;
+    applyLook(spec.look || "tabletop");
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    document.getElementById("brand-badge").textContent = cleanText(spec.brand_badge || spec.topic || "YT2DOUYIN");
+
+    const scenes = spec.scenes || [];
+    const segWrap = document.getElementById("progress-segments");
+    segWrap.innerHTML = scenes.map((_, idx) =>
+      `<div class="seg-track"><div class="seg-fill" id="seg-fill-${idx}"></div></div>`
+    ).join("");
+
+    const root = document.getElementById("stations-root");
+    root.innerHTML = "";
+    STATIONS = [];
+    scenes.forEach((sc, idx) => {
+      const pt = STATION_COORDS[idx % STATION_COORDS.length];
+      const div = document.createElement("div");
+      div.className = "station";
+      div.style.left = pt.x + "px";
+      div.style.top = pt.y + "px";
+      div.innerHTML = buildStationHtml(sc, idx);
+      root.appendChild(div);
+      STATIONS.push({ el: div, x: pt.x, y: pt.y, scene: sc });
+    });
+
+    /* Build continuous SVG vector carrier paths connecting stations so every cut carries */
+    const svg = document.getElementById("carrier-svg");
+    svg.innerHTML = "";
+    CARRIERS = [];
+    for (let i = 0; i < STATIONS.length - 1; i++) {
+      const a = STATIONS[i];
+      const b = STATIONS[i + 1];
+      const x1 = a.x + 434;
+      const y1 = a.y + 1060;
+      const x2 = b.x + 434;
+      const y2 = b.y + 140;
+      const midY = (y1 + y2) / 2;
+      const d = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "var(--accent)");
+      path.setAttribute("stroke-width", "5");
+      path.setAttribute("stroke-linecap", "square");
+      svg.appendChild(path);
+      const len = path.getTotalLength();
+      path.setAttribute("stroke-dasharray", String(len));
+      path.setAttribute("stroke-dashoffset", String(len));
+      CARRIERS.push({ path, len, fromIdx: i, toIdx: i + 1 });
+    }
+  };
+
+  function cameraAt(t) {
+    const scenes = (SPEC && SPEC.scenes) || [];
+    if (!scenes.length || !STATIONS.length) return { x: 0, y: 0, s: 1, activeIdx: 0 };
+
+    let activeIdx = scenes.length - 1;
+    for (let i = 0; i < scenes.length; i++) {
+      if (t < scenes[i].end) { activeIdx = i; break; }
+    }
+
+    /* Base target aligns station top-left (x, y) to viewport safe anchor (64, 165) */
+    const targetOf = idx => ({ x: STATIONS[idx].x - 64, y: STATIONS[idx].y - 165 });
+    let camX = targetOf(activeIdx).x;
+    let camY = targetOf(activeIdx).y;
+    let scale = 1.0;
+
+    /* Whip-pan carry across every station boundary with zoom dip */
+    for (let i = 1; i < scenes.length; i++) {
+      const tMid = scenes[i].start;
+      const t0 = tMid - 0.16;
+      const t1 = tMid + 0.36;
+      if (t >= t0 && t <= t1) {
+        const u = ease.expoInOut(seg(t, t0, t1));
+        const p0 = targetOf(i - 1);
+        const p1 = targetOf(i);
+        camX = lerp(p0.x, p1.x, u);
+        camY = lerp(p0.y, p1.y, u);
+        scale = 1.0 - 0.095 * Math.sin(u * Math.PI);
+        return { x: camX, y: camY, s: scale, activeIdx };
+      }
+    }
+
+    /* Landing settle ring + gentle operator hand float during holds */
+    const localT = Math.max(0, t - scenes[activeIdx].start);
+    const settleY = activeIdx > 0 ? ring(Math.max(0, localT - 0.34), 10, 22) * 14 : 0;
+    const isNumberRead = scenes[activeIdx].type === "speed_gauges" && localT > 1.2;
+    const floatX = isNumberRead ? 0 : Math.sin(t * 1.15) * 3.0;
+    const floatY = isNumberRead ? 0 : Math.cos(t * 0.9) * 2.5;
+    const pushScale = 1.0 + tween(localT, 0.35, Math.max(1.2, (scenes[activeIdx].end - scenes[activeIdx].start)), ease.sineInOut) * 0.018;
+    return { x: camX + floatX, y: camY + settleY + floatY, s: pushScale, activeIdx };
+  }
+
+  window.__seek = function(t) {
+    if (!SPEC || !SPEC.scenes || !SPEC.scenes.length) return;
+    const scenes = SPEC.scenes;
+    const cam = cameraAt(t);
+    const activeIdx = cam.activeIdx;
+
+    /* Apply pure 2D camera transform centered around viewport (540, 820) */
+    const world = document.getElementById("world");
+    const cx = 540, cy = 820;
+    const tx = cx - (cam.x + cx) * cam.s;
+    const ty = cy - (cam.y + cy) * cam.s;
+    world.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${cam.s.toFixed(4)})`;
+
+    /* Draw SVG carrier vectors ahead of each whip transition */
+    CARRIERS.forEach(c => {
+      const boundary = scenes[c.toIdx].start;
+      const p = tween(t, boundary - 0.38, boundary + 0.25, ease.expoOut);
+      c.path.setAttribute("stroke-dashoffset", String((c.len * (1 - p)).toFixed(1)));
+    });
+
+    /* Update HUD progress & counter */
+    const scene = scenes[activeIdx];
+    const sceneDur = Math.max(0.1, scene.end - scene.start);
+    const localT = clamp(t - scene.start, 0, sceneDur);
+    for (let i = 0; i < scenes.length; i++) {
+      const fill = document.getElementById(`seg-fill-${i}`);
+      if (!fill) continue;
+      if (i < activeIdx) fill.style.width = "100%";
+      else if (i > activeIdx) fill.style.width = "0%";
+      else fill.style.width = `${(localT / sceneDur) * 100}%`;
+    }
+    document.getElementById("scene-counter").textContent =
+      `${String(activeIdx + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+
+    /* Animate each station deterministically from its own start time */
+    STATIONS.forEach((st, idx) => {
+      const sc = st.scene;
+      const sd = Math.max(0.1, sc.end - sc.start);
+      const lt = t - sc.start;
+      const el = st.el;
+
+      const myth = el.querySelector('[data-role="myth"]');
+      if (myth) {
+        const p = tween(lt, 0.02, 0.38, ease.expoOut);
+        myth.style.opacity = p;
+        myth.style.transform = `translate3d(0, ${(1 - p) * 26}px, 0)`;
+      }
+      const strike = el.querySelector('[data-role="strike"]');
+      if (strike) {
+        const sp = tween(lt, 0.38, 0.78, ease.expoOut);
+        strike.style.width = `${(sp * 104).toFixed(1)}%`;
+      }
+      const hero = el.querySelector('[data-role="hero"]');
+      if (hero) {
+        const p = tween(lt, 0.14, 0.58, ease.expoOut);
+        hero.style.transform = `translate3d(0, ${(1 - p) * 115}%, 0)`;
+        hero.style.opacity = clamp(p * 1.4, 0, 1);
+      }
+      const abar = el.querySelector('[data-role="accent-bar"]');
+      if (abar) {
+        const p = tween(lt, 0.32, 0.72, ease.expoOut);
+        abar.style.transform = `scaleX(${p.toFixed(4)})`;
+      }
+      const sstrip = el.querySelector('[data-role="spec-strip"]');
+      if (sstrip) {
+        const p = tween(lt, 0.42, 0.88, ease.expoOut);
+        sstrip.style.opacity = p;
+        sstrip.style.transform = `translate3d(0, ${(1 - p) * 32}px, 0)`;
+      }
+
+      const oldH = el.querySelector('[data-role="old-half"]');
+      const newH = el.querySelector('[data-role="new-half"]');
+      if (oldH && newH) {
+        const p1 = tween(lt, 0.08, 0.48, ease.expoOut);
+        oldH.style.opacity = p1;
+        const p2 = tween(lt, 0.45, 0.92, ease.expoOut);
+        newH.style.opacity = p2;
+        newH.style.transform = `translate3d(0, ${(1 - p2) * 30}px, 0)`;
+      }
+
+      el.querySelectorAll('[data-role="metric"]').forEach(mEl => {
+        const mi = parseInt(mEl.getAttribute("data-midx") || "0", 10);
+        const pCard = tween(lt, 0.10 + mi * 0.24, 0.55 + mi * 0.24, ease.expoOut);
+        mEl.style.opacity = pCard;
+        mEl.style.transform = `translate3d(0, ${(1 - pCard) * 34}px, 0)`;
+        const numEl = mEl.querySelector(".metric-num");
+        if (numEl) {
+          const target = parseFloat(numEl.getAttribute("data-val") || "0");
+          const prefix = numEl.getAttribute("data-prefix") || "";
+          const suffix = numEl.getAttribute("data-suffix") || "";
+          const pNum = tween(lt, 0.22 + mi * 0.26, 1.05 + mi * 0.26, ease.expoOut);
+          const cur = Math.round(target * pNum);
+          numEl.textContent = prefix + cur.toLocaleString("en-US") + suffix;
+        }
+        const barEl = mEl.querySelector('[data-role="mbar"]');
+        if (barEl) {
+          const pct = parseFloat(barEl.getAttribute("data-pct") || "100");
+          const pBar = tween(lt, 0.28 + mi * 0.26, 1.02 + mi * 0.26, ease.expoOut);
+          barEl.style.transform = `scaleX(${((pct / 100) * pBar).toFixed(4)})`;
+        }
+      });
+
+      const termEl = el.querySelector('[data-role="terminal"]');
+      if (termEl) {
+        const pTerm = tween(lt, 0.06, 0.46, ease.expoOut);
+        termEl.style.opacity = pTerm;
+        termEl.style.transform = `translate3d(0, ${(1 - pTerm) * 32}px, 0)`;
+        const typed = termEl.querySelector('[data-role="typed-cmd"]');
+        if (typed) {
+          const full = typed.getAttribute("data-full") || "";
+          const tDur = Math.min(1.15, Math.max(0.35, sd * 0.30));
+          const chars = Math.floor(clamp((lt - 0.20) / tDur, 0, 1) * full.length);
+          typed.textContent = full.slice(0, chars);
+        }
+        const cursor = termEl.querySelector('[data-role="cursor"]');
+        if (cursor) cursor.style.opacity = Math.floor(t * 3.0) % 2 === 0 ? "1" : "0.15";
+        termEl.querySelectorAll('[data-role="term-out"]').forEach(oEl => {
+          const oi = parseInt(oEl.getAttribute("data-oidx") || "0", 10);
+          const oStart = Math.min(1.35, sd * 0.36) + oi * Math.min(0.28, sd * 0.09);
+          const po = tween(lt, oStart, oStart + 0.32, ease.expoOut);
+          oEl.style.opacity = po;
+          oEl.style.transform = `translate3d(0, ${(1 - po) * 14}px, 0)`;
+        });
+      }
+      const tk = el.querySelector('[data-role="takeaway"]');
+      if (tk) {
+        const tkStart = Math.min(1.75, sd * 0.48);
+        const pTk = tween(lt, tkStart, tkStart + 0.45, ease.expoOut);
+        tk.style.opacity = pTk;
+        tk.style.transform = `translate3d(0, ${(1 - pTk) * 28}px, 0)`;
+      }
+    });
+
+    /* Synced editorial subtitle */
+    const subEl = document.getElementById("subtitle-text");
+    const subs = scene.subtitles || [];
+    let activeSub = subs.length ? subs[subs.length - 1] : null;
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) { activeSub = subs[i]; break; }
+      if (t < subs[0].start) { activeSub = subs[0]; break; }
+    }
+    if (activeSub && activeSub.text) {
+      subEl.style.display = "block";
+      subEl.innerHTML = formatSubtitle(activeSub.text, scene.highlights || []);
+    } else {
+      subEl.style.display = "none";
+    }
+  };
+
+  window.__renderCover = function() {
+    if (!SPEC || !SPEC.cover) return;
+    applyLook(SPEC.look || "tabletop");
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const coverEl = document.getElementById("cover-mode");
+    coverEl.style.display = "flex";
+    const cells = (c.pills || []).slice(0, 3).map(p =>
+      `<div class="cover-spec-cell">${escapeHtml(cleanText(p))}</div>`
+    ).join("");
+    coverEl.innerHTML = `
+      <div class="cover-poster">
+        <div class="cover-top-row">
+          <span class="cover-tag-box">${escapeHtml(cleanText(c.tag || "AI INFO-GAP"))}</span>
+          <span>ISSUE · 2026</span>
+        </div>
+        <div class="cover-kicker-num">${escapeHtml(cleanText(c.kicker_num || ""))}</div>
+        <div class="cover-headline">${c.headline_html || escapeHtml(cleanText(c.headline || ""))}</div>
+        <div class="cover-sub">${escapeHtml(cleanText(c.subtitle || ""))}</div>
+        <div class="cover-spec-row">${cells}</div>
+        <div class="cover-footer">
+          <span>${escapeHtml(cleanText(c.footer || "YT2DOUYIN STUDIO"))}</span>
+          <span>9:16 EDITORIAL</span>
+        </div>
+      </div>
+    `;
+  };
+})();
+</script>
+</body>
+</html>

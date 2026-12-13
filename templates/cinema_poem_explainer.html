@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · Kodak Dusk Cinema Poem Stage (1080x1920)</title>
+<style>
+  :root {
+    --bg: #07070a;
+    --letterbox: #060608;
+    --ivory: #f6eedc;
+    --ivory-soft: rgba(246, 238, 220, 0.80);
+    --stone: #cfc4b2;
+    --ash: #9f9689;
+    --mute: #7c756b;
+    --gold: #ebb963;
+    --gold-soft: #dfb063;
+    --gold-line: rgba(235, 185, 99, 0.42);
+    --hairline: rgba(246, 238, 220, 0.15);
+    --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", "Georgia", serif;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+    --font-en: "Georgia", "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #app {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Atmospheric Kodak 2383 Darkroom Light Fields */
+  #atmosphere {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform, opacity;
+  }
+
+  #orb-amber {
+    width: 1180px;
+    height: 1180px;
+    left: -180px;
+    top: 260px;
+    background: radial-gradient(circle, rgba(228, 152, 68, 0.17) 0%, rgba(228, 152, 68, 0.06) 42%, transparent 72%);
+  }
+
+  #orb-sienna {
+    width: 1020px;
+    height: 1020px;
+    left: 240px;
+    top: 660px;
+    background: radial-gradient(circle, rgba(150, 68, 28, 0.13) 0%, rgba(150, 68, 28, 0.04) 46%, transparent 74%);
+  }
+
+  #orb-slate {
+    width: 1100px;
+    height: 1100px;
+    left: 160px;
+    top: -120px;
+    background: radial-gradient(circle, rgba(52, 82, 118, 0.14) 0%, rgba(52, 82, 118, 0.04) 48%, transparent 74%);
+  }
+
+  #bow-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 85% 46% at 46% 48%, rgba(235, 182, 96, 0.22) 0%, rgba(228, 148, 62, 0.06) 45%, transparent 74%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Continuous Anamorphic Golden Horizon Filament (Visual Carrier Across All 4 Acts) */
+  #horizon-carrier {
+    position: absolute;
+    left: 74px;
+    width: 858px;
+    height: 1.5px;
+    top: 863px;
+    pointer-events: none;
+    z-index: 6;
+    will-change: transform, opacity;
+  }
+
+  .horizon-line {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(235, 185, 99, 0.04) 0%, rgba(235, 185, 99, 0.62) 22%, rgba(246, 224, 174, 0.85) 52%, rgba(235, 185, 99, 0.42) 84%, rgba(235, 185, 99, 0.0) 100%);
+  }
+
+  .horizon-bloom {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: -14px;
+    height: 30px;
+    background: radial-gradient(ellipse 55% 50% at 50% 50%, rgba(235, 185, 99, 0.28) 0%, transparent 75%);
+  }
+
+  /* 35mm Monochrome Film Grain & Soft Cinema Vignette */
+  #film-grain {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    opacity: 0.042;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  #vignette {
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 190px rgba(0, 0, 0, 0.80);
+    pointer-events: none;
+    z-index: 18;
+  }
+
+  /* Top & Bottom Matte Cinema Letterbox Zones (Naturally clears Douyin bottom 315px) */
+  .letterbox-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 112px;
+    background: var(--letterbox);
+    border-bottom: 1px solid var(--hairline);
+    z-index: 16;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 148px 18px 74px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 0.16em;
+    color: var(--ash);
+    text-transform: uppercase;
+  }
+
+  .lb-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--stone);
+  }
+
+  .lb-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(235, 185, 99, 0.75);
+  }
+
+  .letterbox-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 1596px;
+    bottom: 0;
+    background: var(--letterbox);
+    border-top: 1px solid var(--hairline);
+    z-index: 16;
+    pointer-events: none;
+  }
+
+  /* Delicate Top Hairline Progress Thread */
+  .cinema-progress {
+    position: absolute;
+    left: 74px;
+    right: 148px;
+    top: 111px;
+    height: 1.5px;
+    background: rgba(246, 238, 220, 0.08);
+    z-index: 19;
+  }
+
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(223, 176, 99, 0.45), rgba(235, 185, 99, 0.92));
+  }
+
+  /* Stacked Act Stages (Silky Smoothstep Optical Dissolves) */
+  #acts-root {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+
+  .act-stage {
+    position: absolute;
+    left: 74px;
+    top: 210px;
+    width: 858px;
+    height: 1140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 36px;
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: 42% 48%;
+    will-change: opacity, transform;
+  }
+
+  .act-kicker {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    color: var(--gold-soft);
+    text-transform: uppercase;
+  }
+
+  /* Type 1: Act I Paradox / Monumental Serif Hero */
+  .poem-myth-wrap {
+    position: relative;
+    display: inline-block;
+    align-self: flex-start;
+    max-width: 100%;
+    padding: 4px 0;
+  }
+
+  .poem-myth {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 400;
+    line-height: 1.48;
+    letter-spacing: 0.05em;
+    color: var(--ash);
+  }
+
+  .poem-strike {
+    position: absolute;
+    left: -4px;
+    top: 52%;
+    height: 1.5px;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(229, 180, 102, 0.85), rgba(229, 180, 102, 0.35));
+    box-shadow: 0 0 10px rgba(229, 180, 102, 0.45);
+  }
+
+  .poem-hero {
+    font-family: var(--font-serif);
+    font-size: 114px;
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: 0.08em;
+    color: var(--ivory);
+    text-shadow: 0 0 46px rgba(229, 172, 86, 0.24), 0 4px 18px rgba(0, 0, 0, 0.72);
+    word-break: keep-all;
+  }
+
+  .poem-hero.long-hero {
+    font-size: 88px;
+    letter-spacing: 0.05em;
+  }
+
+  .poem-rule {
+    width: 150px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), rgba(235, 185, 99, 0.08));
+    transform-origin: left center;
+  }
+
+  .poem-en {
+    font-family: var(--font-en);
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.5;
+    letter-spacing: 0.03em;
+    color: rgba(234, 218, 190, 0.80);
+  }
+
+  .poem-credit {
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--stone);
+    line-height: 1.45;
+  }
+
+  /* Type 2: Borderless Dusk Horizon Diptych */
+  .diptych {
+    display: flex;
+    flex-direction: column;
+    gap: 96px;
+    padding: 20px 0;
+  }
+
+  .diptych-realm {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .realm-tag {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.20em;
+    text-transform: uppercase;
+  }
+
+  .realm-old .realm-tag { color: var(--mute); }
+  .realm-new .realm-tag { color: var(--gold-soft); }
+
+  .realm-old .realm-title {
+    font-family: var(--font-serif);
+    font-size: 44px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #918a80;
+    line-height: 1.25;
+  }
+
+  .realm-old .realm-note {
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    color: #787168;
+    line-height: 1.5;
+  }
+
+  .realm-new .realm-title {
+    font-family: var(--font-serif);
+    font-size: 52px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #f7efe0;
+    text-shadow: 0 0 36px rgba(235, 185, 99, 0.22);
+    line-height: 1.22;
+  }
+
+  .realm-new .realm-note {
+    font-size: 30px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: #dfd3be;
+    line-height: 1.5;
+  }
+
+  /* Type 3: Monumental Darkroom Numerals (Zero White Cards) */
+  .cinema-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 78px;
+  }
+
+  .cm-block {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .cm-label {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    letter-spacing: 0.14em;
+    color: #bfa884;
+    text-transform: uppercase;
+  }
+
+  .cm-num {
+    font-family: var(--font-en);
+    font-size: 124px;
+    font-weight: 400;
+    line-height: 0.96;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ivory);
+  }
+
+  .cm-block.gold-lead .cm-num {
+    color: var(--gold);
+    text-shadow: 0 0 44px rgba(235, 185, 99, 0.26);
+  }
+
+  .cm-filament-track {
+    position: relative;
+    width: 100%;
+    height: 1.5px;
+    background: rgba(246, 238, 220, 0.12);
+    margin: 6px 0;
+  }
+
+  .cm-filament-fill {
+    position: relative;
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(235, 185, 99, 0.28), rgba(235, 185, 99, 0.92));
+  }
+
+  .cm-filament-dot {
+    position: absolute;
+    right: -3px;
+    top: -2.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f8e5be;
+    box-shadow: 0 0 12px rgba(235, 185, 99, 0.95);
+  }
+
+  .cm-sub {
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: #cbc0b0;
+    line-height: 1.45;
+  }
+
+  /* Type 4: Translucent Darkroom Phosphor Trace + Poetic Coda */
+  .darkroom-trace {
+    background: rgba(14, 12, 16, 0.52);
+    border-top: 1px solid rgba(235, 185, 99, 0.28);
+    border-bottom: 1px solid rgba(235, 185, 99, 0.18);
+    padding: 36px 28px 38px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .dr-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    letter-spacing: 0.14em;
+    color: var(--ash);
+    text-transform: uppercase;
+  }
+
+  .dr-cmd {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.48;
+    color: var(--ivory);
+    word-break: break-word;
+  }
+
+  .dr-prompt {
+    color: var(--gold);
+    margin-right: 12px;
+  }
+
+  .dr-cursor {
+    display: inline-block;
+    width: 10px;
+    height: 26px;
+    background: var(--gold);
+    vertical-align: -4px;
+    margin-left: 5px;
+  }
+
+  .dr-outs {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(246, 238, 220, 0.09);
+  }
+
+  .dr-out {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    line-height: 1.45;
+    color: var(--stone);
+    white-space: pre-wrap;
+  }
+
+  .dr-out .ok {
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .coda-block {
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .coda-cn {
+    font-family: var(--font-serif);
+    font-size: 42px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    color: var(--ivory);
+    text-shadow: 0 0 32px rgba(235, 185, 99, 0.18);
+  }
+
+  .coda-cn span {
+    color: var(--gold);
+    text-shadow: 0 0 34px rgba(235, 185, 99, 0.36);
+  }
+
+  .coda-en {
+    font-family: var(--font-en);
+    font-style: italic;
+    font-size: 20px;
+    letter-spacing: 0.03em;
+    color: rgba(232, 218, 192, 0.78);
+    line-height: 1.45;
+  }
+
+  /* Borderless Bilingual Cinema Subtitles (100% Authentic 暮色叙事诗 Style) */
+  .subtitle-zone {
+    position: absolute;
+    left: 74px;
+    width: 858px;
+    bottom: 354px;
+    z-index: 22;
+    pointer-events: none;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 92px;
+  }
+
+  #sub-wrap {
+    opacity: 0;
+    transition: none;
+    max-width: 100%;
+  }
+
+  #sub-cn {
+    font-family: var(--font-sans);
+    font-size: 31px;
+    font-weight: 500;
+    line-height: 1.42;
+    letter-spacing: 0.05em;
+    color: var(--ivory);
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.96), 0 1px 3px rgba(0, 0, 0, 0.98);
+  }
+
+  #sub-en {
+    font-family: var(--font-en);
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.38;
+    letter-spacing: 0.03em;
+    color: rgba(232, 218, 192, 0.78);
+    margin-top: 7px;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+
+  /* Global Black Fade Veil (0.72s intro & 1.35s twilight fade-out) */
+  #fade-veil {
+    position: absolute;
+    inset: 0;
+    background: #040406;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 28;
+  }
+
+  /* Kodak Dusk Cinema Poster Cover Mode (9:16 with central 3:4 safe museum frame) */
+  #cover-mode {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    background: #070609;
+    overflow: hidden;
+  }
+
+  .cover-glow {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 38% 46%, rgba(232, 158, 72, 0.24) 0%, rgba(168, 86, 36, 0.09) 38%, transparent 68%),
+      radial-gradient(circle at 74% 26%, rgba(56, 86, 124, 0.18) 0%, transparent 56%);
+    pointer-events: none;
+  }
+
+  .cover-frame {
+    position: absolute;
+    left: 76px;
+    right: 76px;
+    top: 300px;
+    bottom: 320px;
+    border: 1px solid rgba(235, 185, 99, 0.30);
+    background: linear-gradient(180deg, rgba(16, 14, 19, 0.62) 0%, rgba(9, 8, 12, 0.78) 100%);
+    padding: 66px 64px 58px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .cover-credit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(246, 238, 220, 0.14);
+    padding-bottom: 20px;
+    font-family: var(--font-mono);
+    font-size: 18px;
+    letter-spacing: 0.18em;
+    color: var(--gold-soft);
+    text-transform: uppercase;
+  }
+
+  .cover-motif {
+    font-family: var(--font-en);
+    font-size: 88px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--gold-soft);
+    line-height: 1.0;
+    text-shadow: 0 0 38px rgba(235, 185, 99, 0.28);
+  }
+
+  .cover-title {
+    font-family: var(--font-serif);
+    font-size: 98px;
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: 0.08em;
+    color: var(--ivory);
+    text-shadow: 0 0 42px rgba(235, 185, 99, 0.20), 0 4px 18px rgba(0, 0, 0, 0.72);
+  }
+
+  .cover-title span {
+    color: var(--gold);
+    text-shadow: 0 0 42px rgba(235, 185, 99, 0.40);
+  }
+
+  .cover-rule {
+    width: 140px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--gold), rgba(235, 185, 99, 0.06));
+  }
+
+  .cover-sub {
+    font-family: var(--font-serif);
+    font-size: 33px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--stone);
+    line-height: 1.45;
+  }
+
+  .cover-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid rgba(246, 238, 220, 0.16);
+    border-bottom: 1px solid rgba(246, 238, 220, 0.16);
+  }
+
+  .cover-pill {
+    padding: 20px 10px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--ivory-soft);
+    border-right: 1px solid rgba(246, 238, 220, 0.12);
+  }
+
+  .cover-pill:last-child { border-right: none; }
+
+  .cover-foot {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 0.16em;
+    color: var(--ash);
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="video-mode">
+    <div id="atmosphere">
+      <div class="orb" id="orb-amber"></div>
+      <div class="orb" id="orb-sienna"></div>
+      <div class="orb" id="orb-slate"></div>
+      <div id="bow-glow"></div>
+    </div>
+
+    <div id="horizon-carrier">
+      <div class="horizon-bloom"></div>
+      <div class="horizon-line"></div>
+    </div>
+
+    <div class="letterbox-top">
+      <span class="lb-brand"><span class="lb-dot"></span><span id="brand-badge">KODAK DUSK · AI CINEMA POEM</span></span>
+      <span id="act-counter">ACT 01 / 04</span>
+    </div>
+    <div class="cinema-progress"><div id="progress-fill"></div></div>
+
+    <div id="acts-root"></div>
+
+    <div class="subtitle-zone">
+      <div id="sub-wrap">
+        <div id="sub-cn"></div>
+        <div id="sub-en"></div>
+      </div>
+    </div>
+
+    <div class="letterbox-bottom"></div>
+    <div id="vignette"></div>
+
+    <svg id="film-grain" aria-hidden="true">
+      <filter id="grain-filter">
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="1080" height="1920" filter="url(#grain-filter)" />
+    </svg>
+
+    <div id="fade-veil"></div>
+  </div>
+
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const smoothstep = u => { const x = clamp(u); return x * x * (3 - 2 * x); };
+  const EXPO = 1 - Math.pow(2, -10);
+  const easeOutExpo = u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * clamp(u))) / EXPO);
+
+  const HORIZON_Y = [863, 803, 810, 882];
+
+  let SPEC = null;
+  let ACTS = [];
+
+  function cleanText(s) {
+    return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖]/gu, "").trim();
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildActHtml(scene, idx) {
+    const roman = ["I", "II", "III", "IV", "V", "VI"][idx] || String(idx + 1);
+    const kicker = escapeHtml(cleanText(scene.kicker || `ACT ${roman}`));
+
+    if (scene.type === "punch_split" || scene.type === "hero_stat") {
+      const myth = cleanText(scene.myth || scene.subtitle || "");
+      const hero = cleanText(scene.hero || scene.stat_number || scene.title || "");
+      const enEp = cleanText(scene.en_epigraph || "");
+      const badge = cleanText(scene.badge || scene.stat_label || "");
+      const isLong = hero.length > 5;
+      return `
+        <div class="act-kicker">${kicker}</div>
+        ${myth ? `
+          <div class="poem-myth-wrap" data-role="myth">
+            <div class="poem-myth">${escapeHtml(myth)}</div>
+            <div class="poem-strike" data-role="strike"></div>
+          </div>
+        ` : ""}
+        <div class="poem-hero ${isLong ? "long-hero" : ""}" data-role="hero">${escapeHtml(hero)}</div>
+        <div style="height: 14px"></div>
+        ${enEp ? `<div class="poem-en" data-role="en-ep">${escapeHtml(enEp)}</div>` : ""}
+        ${badge ? `<div class="poem-credit" data-role="credit">${escapeHtml(badge)}</div>` : ""}
+      `;
+    }
+
+    if (scene.type === "versus_pill" || scene.type === "architecture_flow") {
+      const badTitle = cleanText(scene.bad_title || (scene.nodes && scene.nodes[0] && scene.nodes[0].title) || "旧范式");
+      const badNote = cleanText(scene.bad_note || (scene.nodes && scene.nodes[0] && scene.nodes[0].desc) || "");
+      const goodTitle = cleanText(scene.good_title || (scene.nodes && scene.nodes[1] && scene.nodes[1].title) || "新直觉");
+      const goodNote = cleanText(scene.good_note || (scene.nodes && scene.nodes[1] && scene.nodes[1].desc) || "");
+      return `
+        <div class="act-kicker">${kicker}</div>
+        <div class="diptych">
+          <div class="diptych-realm realm-old" data-role="old-realm">
+            <div class="realm-tag">01 · OLD PARADIGM</div>
+            <div class="realm-title">${escapeHtml(badTitle)}</div>
+            <div class="realm-note">${escapeHtml(badNote)}</div>
+          </div>
+          <div class="diptych-realm realm-new" data-role="new-realm">
+            <div class="realm-tag">02 · PURE INTUITION</div>
+            <div class="realm-title">${escapeHtml(goodTitle)}</div>
+            <div class="realm-note">${escapeHtml(goodNote)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (scene.type === "speed_gauges" || scene.type === "benchmark_bars") {
+      const gauges = scene.gauges || (scene.bars || []).slice(0, 2).map(b => ({
+        label: b.label, value: b.score, suffix: "", sub: scene.subtitle || "", green: Boolean(b.winner)
+      }));
+      const items = gauges.map((g, gi) => `
+        <div class="cm-block ${g.green ? "gold-lead" : ""}" data-role="cm-block" data-idx="${gi}">
+          <div class="cm-label">${escapeHtml(cleanText(g.label || ""))}</div>
+          <div class="cm-num" data-val="${Number(g.value || 0)}" data-prefix="${escapeHtml(g.prefix || "")}" data-suffix="${escapeHtml(g.suffix || "")}">0</div>
+          <div class="cm-filament-track">
+            <div class="cm-filament-fill" data-role="cm-fil" data-pct="${g.green ? 94 : 62}">
+              <div class="cm-filament-dot"></div>
+            </div>
+          </div>
+          <div class="cm-sub">${escapeHtml(cleanText(g.sub || ""))}</div>
+        </div>
+      `).join("");
+      return `<div class="act-kicker">${kicker}</div><div class="cinema-metrics">${items}</div>`;
+    }
+
+    const outputsHtml = (scene.outputs || []).map((line, oi) =>
+      `<div class="dr-out" data-role="dr-out" data-oidx="${oi}">${line}</div>`
+    ).join("");
+    const enEp = cleanText(scene.en_epigraph || "");
+    return `
+      <div class="act-kicker">${kicker}</div>
+      <div class="darkroom-trace" data-role="dr-trace">
+        <div class="dr-head">
+          <span>${escapeHtml(scene.terminal_title || "SYSTEM TRACE")}</span>
+          <span>24P · KODAK 2383</span>
+        </div>
+        <div class="dr-cmd">
+          <span class="dr-prompt">&gt;</span><span data-role="dr-typed" data-full="${escapeHtml(scene.command || "")}"></span><span class="dr-cursor" data-role="dr-cursor"></span>
+        </div>
+        <div class="dr-outs">${outputsHtml}</div>
+      </div>
+      ${scene.cta ? `
+        <div class="coda-block" data-role="coda">
+          <div class="coda-cn">${scene.cta}</div>
+          ${enEp ? `<div class="coda-en">${escapeHtml(enEp)}</div>` : ""}
+        </div>
+      ` : ""}
+    `;
+  }
+
+  window.__loadSpec = function(spec) {
+    SPEC = spec;
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    document.getElementById("brand-badge").textContent = cleanText(spec.brand_badge || spec.topic || "KODAK DUSK · AI CINEMA");
+
+    const scenes = spec.scenes || [];
+    const root = document.getElementById("acts-root");
+    root.innerHTML = "";
+    ACTS = [];
+    scenes.forEach((sc, idx) => {
+      const div = document.createElement("div");
+      div.className = "act-stage";
+      div.innerHTML = buildActHtml(sc, idx);
+      root.appendChild(div);
+      ACTS.push({ el: div, scene: sc, idx });
+    });
+  };
+
+  window.__seek = function(t) {
+    if (!SPEC || !SPEC.scenes || !SPEC.scenes.length) return;
+    const scenes = SPEC.scenes;
+    const totalDur = Math.max(1.0, Number(SPEC.total_duration || scenes[scenes.length - 1].end || 30.0));
+
+    let activeIdx = scenes.length - 1;
+    for (let i = 0; i < scenes.length; i++) {
+      if (t < scenes[i].end) { activeIdx = i; break; }
+    }
+
+    document.getElementById("act-counter").textContent =
+      `ACT ${String(activeIdx + 1).padStart(2, "0")} / ${String(scenes.length).padStart(2, "0")}`;
+    document.getElementById("progress-fill").style.width = `${(clamp(t / totalDur) * 100).toFixed(2)}%`;
+
+    /* Slow atmospheric Kodak amber/sienna/slate drift */
+    document.getElementById("orb-amber").style.transform =
+      `translate3d(${(Math.sin(t * 0.22) * 44).toFixed(1)}px, ${(Math.cos(t * 0.17) * 32).toFixed(1)}px, 0)`;
+    document.getElementById("orb-sienna").style.transform =
+      `translate3d(${(Math.cos(t * 0.19) * 38).toFixed(1)}px, ${(Math.sin(t * 0.15) * 28).toFixed(1)}px, 0)`;
+    document.getElementById("orb-slate").style.transform =
+      `translate3d(${(Math.sin(t * 0.14 + 1.2) * 34).toFixed(1)}px, ${(Math.cos(t * 0.16) * 24).toFixed(1)}px, 0)`;
+
+    /* Cello bow optical glow pulse at 0.77s & at every act start */
+    let bowGlow = 0;
+    if (t >= 0.77) bowGlow = Math.max(bowGlow, 0.88 * Math.exp(-(t - 0.77) * 2.6));
+    scenes.forEach((sc, idx) => {
+      if (idx > 0 && t >= sc.start - 0.05) {
+        const dt = Math.max(0, t - sc.start);
+        bowGlow = Math.max(bowGlow, 0.65 * Math.exp(-dt * 2.8));
+      }
+    });
+    document.getElementById("bow-glow").style.opacity = clamp(bowGlow, 0, 1).toFixed(3);
+
+    /* Continuous Anamorphic Horizon Filament Carrier smoothly interpolating between acts */
+    let hY = HORIZON_Y[activeIdx % HORIZON_Y.length];
+    for (let i = 1; i < scenes.length; i++) {
+      const bT = scenes[i].start;
+      if (t >= bT - 0.55 && t <= bT + 0.55) {
+        const u = smoothstep(seg(t, bT - 0.55, bT + 0.55));
+        hY = lerp(HORIZON_Y[(i - 1) % HORIZON_Y.length], HORIZON_Y[i % HORIZON_Y.length], u);
+        break;
+      }
+    }
+    const hc = document.getElementById("horizon-carrier");
+    hc.style.transform = `translate3d(0, ${(hY - 863).toFixed(1)}px, 0)`;
+    hc.style.opacity = (0.58 + 0.32 * bowGlow).toFixed(3);
+
+    /* Silky smoothstep optical cross-dissolve & gentle lens push for every act */
+    ACTS.forEach(({ el, scene: sc, idx }) => {
+      const isFirst = idx === 0;
+      const isLast = idx === scenes.length - 1;
+      const fadeIn = isFirst ? 1.0 : smoothstep(seg(t, sc.start - 0.42, sc.start + 0.48));
+      const fadeOut = isLast ? 1.0 : (1.0 - smoothstep(seg(t, sc.end - 0.42, sc.end + 0.48)));
+      const vis = fadeIn * fadeOut;
+
+      if (vis < 0.004) {
+        el.style.visibility = "hidden";
+        el.style.opacity = "0";
+        return;
+      }
+      el.style.visibility = "visible";
+      el.style.opacity = vis.toFixed(4);
+
+      const dur = Math.max(1.0, sc.end - sc.start);
+      const prog = clamp((t - sc.start) / dur, 0, 1);
+      const scale = 0.988 + 0.032 * prog;
+      el.style.transform = `scale(${scale.toFixed(4)})`;
+
+      const lt = t - sc.start;
+      const myth = el.querySelector('[data-role="myth"]');
+      if (myth) {
+        const dim = lerp(1.0, 0.52, smoothstep(seg(lt, 0.75, 1.55)));
+        myth.style.opacity = dim.toFixed(3);
+      }
+      const strike = el.querySelector('[data-role="strike"]');
+      if (strike) {
+        strike.style.width = `${(easeOutExpo(seg(lt, 0.65, 1.45)) * 102).toFixed(1)}%`;
+      }
+      const hero = el.querySelector('[data-role="hero"]');
+      if (hero) {
+        const ph = smoothstep(seg(lt, -0.35, 0.55));
+        hero.style.opacity = ph.toFixed(3);
+        hero.style.transform = `translate3d(0, ${((1 - ph) * 24).toFixed(1)}px, 0)`;
+      }
+      const rule = el.querySelector('[data-role="rule"]');
+      if (rule) {
+        rule.style.transform = `scaleX(${easeOutExpo(seg(lt, 0.15, 0.95)).toFixed(4)})`;
+      }
+      const enEp = el.querySelector('[data-role="en-ep"]');
+      if (enEp) {
+        enEp.style.opacity = smoothstep(seg(lt, 0.35, 1.10)).toFixed(3);
+      }
+      const credit = el.querySelector('[data-role="credit"]');
+      if (credit) {
+        credit.style.opacity = smoothstep(seg(lt, 0.55, 1.25)).toFixed(3);
+      }
+
+      const oldR = el.querySelector('[data-role="old-realm"]');
+      const newR = el.querySelector('[data-role="new-realm"]');
+      if (oldR && newR) {
+        oldR.style.opacity = lerp(0.95, 0.58, smoothstep(seg(lt, 1.4, 2.6))).toFixed(3);
+        const pn = smoothstep(seg(lt, 0.45, 1.35));
+        newR.style.opacity = pn.toFixed(3);
+        newR.style.transform = `translate3d(0, ${((1 - pn) * 20).toFixed(1)}px, 0)`;
+      }
+
+      el.querySelectorAll('[data-role="cm-block"]').forEach(mb => {
+        const mi = parseInt(mb.getAttribute("data-idx") || "0", 10);
+        const pb = smoothstep(seg(lt, 0.05 + mi * 0.45, 0.78 + mi * 0.45));
+        mb.style.opacity = pb.toFixed(3);
+        mb.style.transform = `translate3d(0, ${((1 - pb) * 18).toFixed(1)}px, 0)`;
+        const numEl = mb.querySelector(".cm-num");
+        if (numEl) {
+          const target = parseFloat(numEl.getAttribute("data-val") || "0");
+          const prefix = numEl.getAttribute("data-prefix") || "";
+          const suffix = numEl.getAttribute("data-suffix") || "";
+          const pn = easeOutExpo(seg(lt, 0.20 + mi * 0.48, 1.35 + mi * 0.48));
+          const cur = Math.round(target * pn);
+          numEl.textContent = prefix + cur.toLocaleString("en-US") + suffix;
+        }
+        const fil = mb.querySelector('[data-role="cm-fil"]');
+        if (fil) {
+          const pct = parseFloat(fil.getAttribute("data-pct") || "80");
+          const pf = easeOutExpo(seg(lt, 0.28 + mi * 0.48, 1.38 + mi * 0.48));
+          fil.style.width = `${(pct * pf).toFixed(1)}%`;
+        }
+      });
+
+      const typed = el.querySelector('[data-role="dr-typed"]');
+      if (typed) {
+        const full = typed.getAttribute("data-full") || "";
+        const tDur = Math.min(1.4, Math.max(0.5, dur * 0.28));
+        const chars = Math.floor(clamp((lt - 0.15) / tDur, 0, 1) * full.length);
+        typed.textContent = full.slice(0, chars);
+      }
+      const curEl = el.querySelector('[data-role="dr-cursor"]');
+      if (curEl) curEl.style.opacity = Math.floor(t * 2.5) % 2 === 0 ? "0.9" : "0.18";
+      el.querySelectorAll('[data-role="dr-out"]').forEach(oEl => {
+        const oi = parseInt(oEl.getAttribute("data-oidx") || "0", 10);
+        const oStart = Math.min(1.5, dur * 0.30) + oi * 0.38;
+        oEl.style.opacity = smoothstep(seg(lt, oStart, oStart + 0.55)).toFixed(3);
+      });
+      const coda = el.querySelector('[data-role="coda"]');
+      if (coda) {
+        const cStart = Math.min(2.0, dur * 0.38);
+        const pc = smoothstep(seg(lt, cStart, cStart + 0.85));
+        coda.style.opacity = pc.toFixed(3);
+        coda.style.transform = `translate3d(0, ${((1 - pc) * 16).toFixed(1)}px, 0)`;
+      }
+    });
+
+    /* Borderless Bilingual Cinema Subtitles (0.22s smooth optical fade) */
+    const subWrap = document.getElementById("sub-wrap");
+    const subCn = document.getElementById("sub-cn");
+    const subEn = document.getElementById("sub-en");
+    let activeSub = null;
+    for (let s = 0; s < scenes.length; s++) {
+      const subs = scenes[s].subtitles || [];
+      for (let i = 0; i < subs.length; i++) {
+        if (t >= subs[i].start && t <= subs[i].end) {
+          activeSub = subs[i];
+          break;
+        }
+      }
+      if (activeSub) break;
+    }
+    if (activeSub && activeSub.text) {
+      const opIn = smoothstep(seg(t, activeSub.start, activeSub.start + 0.22));
+      const opOut = 1.0 - smoothstep(seg(t, activeSub.end - 0.22, activeSub.end));
+      subWrap.style.opacity = (opIn * opOut).toFixed(3);
+      subCn.textContent = cleanText(activeSub.text);
+      const enTxt = cleanText(activeSub.en || "");
+      subEn.textContent = enTxt;
+      subEn.style.display = enTxt ? "block" : "none";
+    } else {
+      subWrap.style.opacity = "0";
+    }
+
+    /* Global Black Fade-In (0.72s) & Lingering Twilight Fade-Out (1.35s) */
+    const veil = document.getElementById("fade-veil");
+    let dark = 0;
+    if (t < 0.72) dark = 1.0 - smoothstep(seg(t, 0.0, 0.72));
+    else if (t > totalDur - 1.35) dark = smoothstep(seg(t, totalDur - 1.35, totalDur));
+    veil.style.opacity = clamp(dark, 0, 1).toFixed(3);
+  };
+
+  window.__renderCover = function() {
+    if (!SPEC || !SPEC.cover) return;
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const coverEl = document.getElementById("cover-mode");
+    coverEl.style.display = "block";
+    const pills = (c.pills || []).slice(0, 3).map(p =>
+      `<div class="cover-pill">${escapeHtml(cleanText(p))}</div>`
+    ).join("");
+    coverEl.innerHTML = `
+      <div class="cover-glow"></div>
+      <div class="cover-frame">
+        <div class="cover-credit-row">
+          <span>${escapeHtml(cleanText(c.tag || "KODAK DUSK · AI CINEMA"))}</span>
+          <span>2026 · 30FPS</span>
+        </div>
+        <div class="cover-motif">${escapeHtml(cleanText(c.kicker_num || ""))}</div>
+        <div class="cover-title">${c.headline_html || escapeHtml(cleanText(c.headline || ""))}</div>
+        <div class="cover-rule"></div>
+        <div class="cover-sub">${escapeHtml(cleanText(c.subtitle || ""))}</div>
+        <div class="cover-pills">${pills}</div>
+        <div class="cover-foot">
+          <span>${escapeHtml(cleanText(c.footer || "YT2DOUYIN · CINEMA POEM"))}</span>
+          <span>CELLO · BILINGUAL</span>
+        </div>
+      </div>
+    `;
+  };
+})();
+</script>
+</body>
+</html>
