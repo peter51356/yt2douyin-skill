@@ -217,6 +217,27 @@
   .scene-tag { font-size: 11.5px; font-weight: 800; color: var(--amber); font-family: var(--mono); }
   .bd-card { background: #091020; border: 1px solid rgba(34, 211, 238, 0.28); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 1.5; }
   .bd-card strong { color: var(--cyan); }
+  .style-gif-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 8px;
+  }
+  .style-gif-card {
+    background: #091020;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+  .style-gif-card:hover { border-color: rgba(34, 211, 238, 0.55); transform: translateY(-2px); }
+  .style-gif-card.active { border-color: #34d399; box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.35); background: rgba(16, 185, 129, 0.10); }
+  .style-gif-card img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 6px; background: #020617; display: block; }
+  .style-gif-name { font-size: 11px; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .style-gif-badge { font-family: var(--mono); font-size: 9.5px; color: #67e8f9; }
   .qr-box { display: none; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 9px; background: #091020; border: 1px solid rgba(34, 211, 238, 0.4); }
   .qr-box img { width: 210px; height: 210px; border-radius: 8px; background: #ffffff; padding: 12px; image-rendering: pixelated; cursor: zoom-in; }
 
@@ -541,6 +562,7 @@
             <div style="display:flex;gap:7px">
               <button class="btn btn-sm" onclick="openFolder()">打开素材目录</button>
               <button class="btn btn-sm btn-dy" onclick="exportProjectSrt()">📥 导出 .SRT</button>
+              <button class="btn btn-sm btn-dy" onclick="exportProjectGif()">🎞️ 导出动态 GIF</button>
               <button class="btn btn-sm" onclick="saveSpecOnly()">保存台本</button>
               <button class="btn btn-primary btn-sm" id="btn-render" onclick="saveAndRender()">保存并用 30fps 引擎合成视频</button>
             </div>
@@ -573,10 +595,11 @@
             </div>
 
             <div class="card">
-              <div class="card-title"><span>🎨 onetake 视觉风格与角标</span></div>
+              <div class="card-title"><span>🎨 10 大视觉风格动态预览与角标</span><span class="pill info" style="font-size:10px">点击动图切换</span></div>
+              <div class="style-gif-grid" id="style-gif-wall"></div>
               <div>
-                <label>动效视觉 Look（连续画布运镜 + 零土味卡片）</label>
-                <select id="look-select"></select>
+                <label>当前视觉风格 Look（支持 30fps 实拍/手绘/雷达/Bento 与 24fps 画报）</label>
+                <select id="look-select" onchange="syncStyleGifActive(this.value)"></select>
               </div>
               <div>
                 <label>顶部频道/硬件角标</label>
@@ -713,6 +736,7 @@
               <div style="display:flex;gap:8px;flex-wrap:wrap">
                 <button class="btn btn-sm" onclick="copyFullDouyinPack()">📋 一键复制全套文案</button>
                 <button class="btn btn-sm btn-dy" onclick="exportProjectSrt()">📥 导出 .SRT 字幕</button>
+                <button class="btn btn-sm btn-dy" onclick="exportProjectGif()">🎞️ 导出动态 GIF</button>
                 <button class="btn btn-sm" onclick="openFolder()">📂 打开素材目录</button>
                 <button class="btn btn-primary btn-sm" style="flex:1" onclick="openDouyinCreator()">🚀 打开抖音创作者中心上传</button>
               </div>
@@ -1091,6 +1115,7 @@ async function loadState(refreshMedia = true) {
     bdLookEl.innerHTML = lookOpts;
     bdLookEl.value = "danche_tech";
   }
+  renderStyleGifWall(looks, (STATE.spec && STATE.spec.look) || "danche_tech");
 
   const recipes = STATE.remix_recipes || [];
   document.getElementById("new-proj-recipe").innerHTML = recipes.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("");
@@ -1533,6 +1558,38 @@ function exportWorksCsv() { window.open("/api/douyin/export-works.csv", "_blank"
 function exportProjectSrt() {
   const pid = (STATE && STATE.active_project_id) ? ("?id=" + encodeURIComponent(STATE.active_project_id)) : "";
   window.open("/api/projects/export.srt" + pid, "_blank");
+}
+function exportProjectGif() {
+  const pid = (STATE && STATE.active_project_id) ? ("?id=" + encodeURIComponent(STATE.active_project_id)) : "";
+  toast("正在导出 12fps 高清多幕动态 GIF（首次生成约 3 秒）...");
+  window.open("/api/projects/export.gif" + pid, "_blank");
+}
+function renderStyleGifWall(looks, activeLook) {
+  const wall = document.getElementById("style-gif-wall");
+  if (!wall || !looks || !looks.length) return;
+  const featured = looks.slice(0, 7);
+  wall.innerHTML = featured.map(l => {
+    const shortName = String(l.name || l.id).split("(")[0].trim();
+    const isAct = l.id === activeLook;
+    return `
+      <div class="style-gif-card ${isAct ? "active" : ""}" data-look-id="${esc(l.id)}" onclick="pickStyleFromWall('${esc(l.id)}')" title="${esc(l.desc || l.name)}">
+        <img src="${esc(l.gif || "/assets/style_gifs/danche_tech.gif")}" loading="lazy" alt="${esc(shortName)}" />
+        <div class="style-gif-name">${esc(shortName)}</div>
+        <div class="style-gif-badge">${esc(l.badge || "30fps")}</div>
+      </div>
+    `;
+  }).join("");
+}
+function syncStyleGifActive(lookId) {
+  document.querySelectorAll(".style-gif-card").forEach(el => {
+    el.classList.toggle("active", el.getAttribute("data-look-id") === lookId);
+  });
+}
+function pickStyleFromWall(lookId) {
+  const sel = document.getElementById("look-select");
+  if (sel) sel.value = lookId;
+  syncStyleGifActive(lookId);
+  toast("已切换视觉风格为：" + lookId + "（点击右上角「保存并用 30fps 引擎合成视频」生效）");
 }
 function exportAnalysisMd() {
   const id = CURRENT_ANALYSIS && CURRENT_ANALYSIS.id ? ("?id=" + encodeURIComponent(CURRENT_ANALYSIS.id)) : "";

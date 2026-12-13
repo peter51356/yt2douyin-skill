@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · 苹果发布会 Bento 毛玻璃流体风 (1080x1920 @ 30fps)</title>
+<style>
+  :root {
+    --bg: #050508;
+    --blue: #2997ff;
+    --purple: #bf5af2;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --glass: rgba(24, 27, 38, 0.76);
+    --glass-hi: rgba(255, 255, 255, 0.16);
+    --ink: #f5f5f7;
+    --muted: #a1a1aa;
+    --font-sans: "PingFang SC", "SF Pro Display", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  #app {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  #aurora-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Top Keynote Progress & Pill */
+  .ak-top {
+    position: absolute;
+    left: 64px;
+    width: 868px;
+    top: 84px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .ak-prog { display: flex; gap: 8px; height: 4px; }
+  .ak-pseg { flex: 1; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+  .ak-pfill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--purple)); border-radius: 99px; }
+  .ak-bar-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ak-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    color: #e2e8f0;
+    letter-spacing: 0.05em;
+  }
+  .ak-chip i { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 12px var(--blue); display: inline-block; }
+
+  /* Safe Stage */
+  .ak-stage {
+    position: absolute;
+    left: 64px;
+    top: 162px;
+    width: 868px;
+    height: 1226px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    opacity: 0;
+    visibility: hidden;
+    will-change: opacity, transform;
+  }
+
+  /* Apple Frosted Bento Card */
+  .bento {
+    background: var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-top: 1.5px solid var(--glass-hi);
+    border-radius: 26px;
+    padding: 24px 26px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+    position: relative;
+    overflow: hidden;
+  }
+  .bento.blue-glow {
+    background: linear-gradient(155deg, rgba(41, 151, 255, 0.22) 0%, rgba(18, 22, 34, 0.88) 65%);
+    border-color: rgba(41, 151, 255, 0.45);
+  }
+  .bento.purple-glow {
+    background: linear-gradient(155deg, rgba(191, 90, 242, 0.22) 0%, rgba(18, 22, 34, 0.88) 65%);
+    border-color: rgba(191, 90, 242, 0.45);
+  }
+  .bento.green-glow {
+    background: linear-gradient(155deg, rgba(48, 209, 88, 0.20) 0%, rgba(16, 22, 28, 0.88) 65%);
+    border-color: rgba(48, 209, 88, 0.45);
+  }
+
+  .bento-k {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+    text-transform: uppercase;
+  }
+  .bento-title {
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .grad-text {
+    background: linear-gradient(95deg, #ffffff 0%, #7dd3fc 48%, #d8b4fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .bento-sub {
+    font-size: 25px;
+    font-weight: 600;
+    color: #cbd5e1;
+    line-height: 1.42;
+  }
+
+  /* Glass Media Viewport */
+  .glass-media {
+    position: relative;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #06070c;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.62);
+  }
+  .glass-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .crop-clean {
+    transform: scale(1.13);
+    transform-origin: 64% 58%;
+  }
+  .gm-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(10, 12, 20, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+
+  /* Beat 1: Hero Bento */
+  .b1-hero-num {
+    font-family: var(--font-mono);
+    font-size: 92px;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+  .b1-row {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 18px;
+  }
+  .wave-canvas {
+    width: 100%;
+    height: 86px;
+    display: block;
+  }
+
+  /* Beat 2: Asymmetric Bento Architecture */
+  .b2-top-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .b2-metric {
+    font-family: var(--font-mono);
+    font-size: 46px;
+    font-weight: 900;
+    margin: 6px 0;
+  }
+  .b2-bridge {
+    width: 100%;
+    height: 54px;
+    display: block;
+  }
+
+  /* Beat 3: Keynote Bars + Circular Ring + Live B-Roll */
+  .b3-top {
+    display: grid;
+    grid-template-columns: 1.35fr 0.65fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 12px;
+  }
+  .bar-lbl-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 7px;
+  }
+  .bar-track {
+    height: 28px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.08);
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    width: 0%;
+  }
+  .bar-fill.muted { background: linear-gradient(90deg, #475569, #64748b); }
+  .bar-fill.hero { background: linear-gradient(90deg, var(--blue), var(--purple), var(--green)); box-shadow: 0 0 24px rgba(41,151,255,0.45); }
+
+  .ring-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+  }
+
+  /* Beat 4: macOS Frosted Terminal + Dual Media + Closing */
+  .mac-term {
+    background: rgba(13, 15, 22, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .mac-bar {
+    height: 40px;
+    background: rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .mac-dots { display: flex; gap: 9px; }
+  .mac-dots i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .mac-body {
+    padding: 20px 24px;
+    font-family: var(--font-mono);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mac-cmd { font-size: 24px; font-weight: 700; color: #f8fafc; line-height: 1.38; word-break: break-word; }
+  .mac-out { font-size: 20px; color: #94a3b8; }
+  .mac-out .ok { color: var(--green); font-weight: 800; }
+
+  .b4-media-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    height: 280px;
+  }
+  .b4-thesis {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.36;
+    text-align: center;
+  }
+  .b4-thesis span { color: var(--blue); }
+
+  /* Subtitle */
+  .subtitle-zone {
+    position: absolute;
+    left: 64px;
+    width: 868px;
+    bottom: 356px;
+    z-index: 25;
+    pointer-events: none;
+    text-align: center;
+    min-height: 98px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  #sub-text {
+    font-size: 37px;
+    font-weight: 800;
+    line-height: 1.38;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    text-shadow: 0 3px 18px rgba(0, 0, 0, 0.96), 0 1px 4px rgba(0, 0, 0, 0.98);
+  }
+
+  /* Cover Mode (3:4 Safe Apple Keynote Bento Poster) */
+  #cover-mode {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    background: radial-gradient(circle at 22% 24%, rgba(41,151,255,0.28) 0%, transparent 48%),
+                radial-gradient(circle at 80% 74%, rgba(191,90,242,0.24) 0%, transparent 48%),
+                #050508;
+  }
+  .ak-cov {
+    position: absolute;
+    left: 68px;
+    right: 68px;
+    top: 290px;
+    bottom: 306px;
+    border-radius: 30px;
+    background: rgba(16, 19, 28, 0.86);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    padding: 38px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ak-cov-hero {
+    height: 315px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(41, 151, 255, 0.45);
+    position: relative;
+  }
+  .ak-cov-hero img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.13); transform-origin: 60% 56%; }
+  .ak-cov-num {
+    font-family: var(--font-mono);
+    font-size: 98px;
+    font-weight: 900;
+    line-height: 0.96;
+  }
+  .ak-cov-title { font-size: 76px; font-weight: 900; line-height: 1.1; color: #fff; }
+  .ak-cov-title span { color: var(--blue); }
+  .ak-cov-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .ak-cov-pill {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    padding: 15px 8px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 800;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="aurora-canvas" width="1080" height="1920"></canvas>
+  <div id="video-mode">
+    <div class="ak-top">
+      <div class="ak-prog" id="ak-prog"></div>
+      <div class="ak-bar-row">
+        <div class="ak-chip"><i></i><span id="ak-brand">KEYNOTE BENTO</span></div>
+        <div class="ak-chip" style="color:#93c5fd;">30FPS · REAL MEDIA</div>
+      </div>
+    </div>
+    <div id="ak-root"></div>
+    <div class="subtitle-zone"><div id="sub-text"></div></div>
+  </div>
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const smoothstep = u => { const x = clamp(u); return x * x * (3 - 2 * x); };
+  const EXPO = 1 - Math.pow(2, -10);
+  const easeOutExpo = u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * clamp(u))) / EXPO);
+  const easeOutBack = u => { const x = clamp(u), c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+  let SPEC = null;
+  let STAGES = [];
+
+  function cleanText(s) { return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖🍎✏️🔬🔧]/gu, "").trim(); }
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function mediaUrl(rel) {
+    const base = (SPEC && SPEC.media_base_url) ? SPEC.media_base_url.replace(/\/+$/, "") : "../assets/real_media";
+    return `${base}/${rel}`;
+  }
+  function brollFrameUrl(dirName, localT, total = 150, fps = 30, offset = 0) {
+    const idx = ((Math.floor(Math.max(0, localT) * fps) + offset) % total) + 1;
+    return mediaUrl(`${dirName}/f_${String(idx).padStart(3, "0")}.jpg`);
+  }
+  async function setImgAndDecode(imgEl, url) {
+    if (!imgEl || imgEl.dataset.cur === url) return;
+    imgEl.dataset.cur = url;
+    imgEl.src = url;
+    try { await imgEl.decode(); } catch (_) {}
+  }
+  async function waitAllImgs(root) {
+    await Promise.all(Array.from(root.querySelectorAll("img")).map(im =>
+      (im.complete && im.naturalWidth > 0) ? Promise.resolve() : im.decode().catch(() => {})
+    ));
+  }
+
+  function drawAurora(t) {
+    const cv = document.getElementById("aurora-canvas");
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, 1080, 1920);
+    const orbs = [
+      { x: 240 + Math.sin(t * 0.45) * 140, y: 380 + Math.cos(t * 0.35) * 90, r: 440, col: "rgba(41, 151, 255, 0.20)" },
+      { x: 820 + Math.cos(t * 0.38) * 130, y: 860 + Math.sin(t * 0.50) * 110, r: 420, col: "rgba(191, 90, 242, 0.18)" },
+      { x: 460 + Math.sin(t * 0.52) * 160, y: 1340 + Math.cos(t * 0.42) * 80, r: 390, col: "rgba(48, 209, 88, 0.13)" },
+    ];
+    orbs.forEach(o => {
+      const g = ctx.createRadialGradient(o.x, o.y, 10, o.x, o.y, o.r);
+      g.addColorStop(0, o.col);
+      g.addColorStop(1, "rgba(5,5,8,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 1080, 1920);
+    });
+    // Subtle orbital specular rings
+    ctx.save();
+    ctx.translate(540, 760);
+    ctx.rotate(t * 0.08);
+    ctx.strokeStyle = "rgba(255,255,255,0.045)";
+    ctx.lineWidth = 1.5;
+    for (let r = 240; r <= 560; r += 160) {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, r, r * 0.55, 0.25, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawNeuralWave(cv, t) {
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    const cols = ["#2997ff", "#bf5af2", "#30d158"];
+    cols.forEach((c, ci) => {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 6) {
+        const nx = x / W;
+        const env = Math.sin(nx * Math.PI);
+        const y = H / 2 + Math.sin(nx * 10 + t * (2.6 + ci * 0.7) + ci * 1.4) * (H * 0.34) * env;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = c;
+      ctx.lineWidth = ci === 0 ? 3.2 : 2.2;
+      ctx.stroke();
+    });
+  }
+
+  function sceneBucket(sc, idx) {
+    const tp = String(sc.type || "");
+    if (["punch_split", "wechat_hook", "chronicle_3d", "bento_hero"].includes(tp)) return 0;
+    if (["versus_pill", "pcb_anatomy", "hardware_duel", "bento_split"].includes(tp)) return 1;
+    if (["speed_gauges", "gpu_pk", "matrix_mac", "bento_bench"].includes(tp)) return 2;
+    if (["clean_cmd", "checklist_cta", "die_anatomy", "bento_outro"].includes(tp)) return 3;
+    return idx % 4;
+  }
+
+  function buildStageHtml(sc, idx) {
+    const bucket = sceneBucket(sc, idx);
+    const kicker = cleanText(sc.section_title || sc.green_tag || sc.kicker || `CHAPTER 0${idx + 1}`);
+
+    if (bucket === 0) {
+      const hero = cleanText(sc.hero || sc.reply || (SPEC && SPEC.cover && SPEC.cover.kicker_num) || "突破瓶颈");
+      const badge = cleanText(sc.badge || sc.verdict || sc.right_note || "NEXT-GEN ARCHITECTURE");
+      const myth = cleanText(sc.myth || (Array.isArray(sc.bubbles) ? sc.bubbles.slice(0, 2).join(" · ") : "") || "");
+      return `
+        <div class="glass-media" style="height:370px;" data-role="b-tile" data-ti="0">
+          <img data-broll="broll_silicon_zoom" data-offset="10" src="${brollFrameUrl("broll_silicon_zoom", 0, 150, 30, 10)}" alt="Real Silicon B-Roll" />
+          <div class="gm-badge">PRO SILICON · 30FPS LIVE MACRO</div>
+        </div>
+        <div class="bento blue-glow" data-role="b-tile" data-ti="1">
+          <div class="bento-k">${esc(kicker)}</div>
+          <div class="b1-hero-num grad-text" style="margin-top:8px;">${esc(hero)}</div>
+          <div class="bento-sub" style="margin-top:10px;color:#e0f2fe;">${esc(badge)}</div>
+          <canvas class="wave-canvas" data-role="wave" width="800" height="86" style="margin-top:14px;"></canvas>
+        </div>
+        <div class="b1-row" data-role="b-tile" data-ti="2">
+          <div class="bento" style="display:flex;flex-direction:column;justify-content:center;gap:8px;">
+            <div class="bento-k" style="color:var(--purple);">PARADIGM SHIFT</div>
+            <div class="bento-sub" style="font-size:24px;color:#f1f5f9;">${esc(myth || sc.narration || "")}</div>
+          </div>
+          <div class="glass-media" style="height:215px;">
+            <img class="crop-clean" src="${mediaUrl("rtx4090_gk03.png")}" alt="Real Studio Hardware" />
+            <div class="gm-badge">REAL HARDWARE</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (bucket === 1) {
+      const badT = cleanText(sc.bad_title || sc.left_gpu || "传统串行方案");
+      const badN = cleanText(sc.bad_note || sc.left_arch || "算力浪费在冗余阻塞");
+      const goodT = cleanText(sc.good_title || sc.right_gpu || "新代架构突破");
+      const goodN = cleanText(sc.good_note || sc.right_arch || "单次并行直出强类型结果");
+      const leftM = cleanText(sc.left_metric || sc.cold_badge || "LEGACY");
+      const rightM = cleanText(sc.right_metric || sc.hot_badge || "OPTIMAL");
+      return `
+        <div class="bento-title" style="padding:0 4px;">${esc(kicker)}</div>
+        <div class="b2-top-grid">
+          <div class="bento" data-role="b-tile" data-ti="0">
+            <div class="bento-k" style="color:#94a3b8;">BEFORE · 传统瓶颈</div>
+            <div class="b2-metric" style="color:#94a3b8;">${esc(leftM)}</div>
+            <div class="bento-title" style="font-size:32px;">${esc(badT)}</div>
+            <div class="bento-sub" style="font-size:22px;margin-top:10px;">${esc(badN)}</div>
+          </div>
+          <div class="bento purple-glow" data-role="b-tile" data-ti="1">
+            <div class="bento-k" style="color:#d8b4fe;">AFTER · 架构重构</div>
+            <div class="b2-metric grad-text">${esc(rightM)}</div>
+            <div class="bento-title" style="font-size:32px;">${esc(goodT)}</div>
+            <div class="bento-sub" style="font-size:22px;margin-top:10px;color:#f3e8ff;">${esc(goodN)}</div>
+          </div>
+        </div>
+        <svg class="b2-bridge" viewBox="0 0 868 54" data-role="bus-svg">
+          <line x1="60" y1="27" x2="808" y2="27" stroke="rgba(255,255,255,0.16)" stroke-width="3" stroke-dasharray="10 8"/>
+          <circle data-role="bus-dot" cx="60" cy="27" r="9" fill="#2997ff"/>
+          <circle data-role="bus-dot2" cx="260" cy="27" r="7" fill="#bf5af2"/>
+          <rect x="334" y="8" width="200" height="38" rx="19" fill="#0f172a" stroke="#2997ff" stroke-width="2"/>
+          <text x="434" y="33" text-anchor="middle" fill="#e0f2fe" font-family="Consolas,monospace" font-size="18" font-weight="800">PARALLEL FLOW</text>
+        </svg>
+        <div class="glass-media" style="height:430px;" data-role="b-tile" data-ti="2">
+          <img class="crop-clean" src="${mediaUrl("titan_10.png")}" alt="Real Dual Exposed PCB" />
+          <div class="gm-badge">REAL SILICON &amp; PCB ARCHITECTURE</div>
+        </div>
+      `;
+    }
+
+    if (bucket === 2) {
+      const g = sc.gauges || [];
+      const v0 = Number(g[0] ? g[0].value : (sc.left_val != null ? sc.left_val : 70));
+      const v1 = Number(g[1] ? g[1].value : (sc.right_val != null ? sc.right_val : 220));
+      const l0 = cleanText((g[0] && g[0].label) || sc.left_gpu || "LATENCY / SPEED A");
+      const l1 = cleanText((g[1] && g[1].label) || sc.right_gpu || "THROUGHPUT / ERROR");
+      const s0 = (g[0] && g[0].suffix) || (sc.speed_unit ? " " + sc.speed_unit : "");
+      const s1 = (g[1] && g[1].suffix) || "";
+      const sub0 = cleanText((g[0] && g[0].sub) || sc.banner_text || "单次并行前向演算 · 极速吞吐");
+      const sub1 = cleanText((g[1] && g[1].sub) || sc.banner_pill || "物理级强约束 · 零格式崩溃");
+      return `
+        <div class="bento-title" style="padding:0 4px;">${esc(kicker)}</div>
+        <div class="b3-top">
+          <div class="bento blue-glow" data-role="b-tile" data-ti="0">
+            <div class="bento-k">BENCHMARK TELEMETRY</div>
+            <div class="bar-group">
+              <div>
+                <div class="bar-lbl-row"><span>${esc(l0)}</span><span style="font-family:var(--font-mono);color:#93c5fd;" data-role="knum" data-val="${v0}" data-suf="${esc(s0)}">0</span></div>
+                <div class="bar-track"><div class="bar-fill hero" data-role="kbar" data-pct="94"></div></div>
+                <div class="bento-sub" style="font-size:20px;margin-top:6px;">${esc(sub0)}</div>
+              </div>
+              <div>
+                <div class="bar-lbl-row"><span>${esc(l1)}</span><span style="font-family:var(--font-mono);color:#86efac;" data-role="knum" data-val="${v1}" data-suf="${esc(s1)}">0</span></div>
+                <div class="bar-track"><div class="bar-fill muted" data-role="kbar" data-pct="${v1 === 0 ? 12 : 42}"></div></div>
+                <div class="bento-sub" style="font-size:20px;margin-top:6px;">${esc(sub1)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="bento green-glow ring-box" data-role="b-tile" data-ti="1">
+            <svg viewBox="0 0 180 180" width="166" height="166">
+              <circle cx="90" cy="90" r="72" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14"/>
+              <circle data-role="kring" cx="90" cy="90" r="72" fill="none" stroke="#30d158" stroke-width="14" stroke-linecap="round"
+                stroke-dasharray="452" stroke-dashoffset="452" transform="rotate(-90 90 90)"/>
+              <text x="90" y="96" text-anchor="middle" fill="#ffffff" font-family="Consolas,monospace" font-size="34" font-weight="900">100×</text>
+            </svg>
+            <div class="bento-k" style="color:var(--green);">EFFICIENCY GAIN</div>
+          </div>
+        </div>
+        <div class="glass-media" style="height:415px;" data-role="b-tile" data-ti="2">
+          <img data-broll="broll_typesafe_live" data-offset="60" src="${brollFrameUrl("broll_typesafe_live", 0, 150, 30, 60)}" alt="Live Benchmark Scroll" />
+          <div class="gm-badge">LIVE VERIFIED BENCHMARK · 30FPS</div>
+        </div>
+      `;
+    }
+
+    /* Bucket 3: Outro / Terminal */
+    const outs = (sc.outputs || []).map(o => `<div class="mac-out">${o}</div>`).join("") ||
+      (sc.rules || []).map((r, ri) => `<div class="mac-out"><span class="ok">[0${ri + 1}]</span> ${esc(cleanText(r))}</div>`).join("");
+    return `
+      <div class="bento-title" style="padding:0 4px;">${esc(kicker)}</div>
+      <div class="b4-media-pair" data-role="b-tile" data-ti="0">
+        <div class="glass-media">
+          <img class="crop-clean" src="${mediaUrl("titan_04.png")}" alt="Real Gold TITAN" />
+          <div class="gm-badge">SILICON ARCHIVE</div>
+        </div>
+        <div class="glass-media">
+          <img src="${mediaUrl("jensen_keynote.jpg")}" alt="Keynote Stage" />
+          <div class="gm-badge">KEYNOTE STAGE</div>
+        </div>
+      </div>
+      <div class="mac-term" data-role="b-tile" data-ti="1">
+        <div class="mac-bar">
+          <div class="mac-dots"><i style="background:#ff5f56"></i><i style="background:#ffbd2e"></i><i style="background:#27c93f"></i></div>
+          <span style="font-family:var(--font-mono);font-size:16px;color:#94a3b8;">${esc(sc.terminal_title || "keynote-cli · zsh")}</span>
+        </div>
+        <div class="mac-body">
+          <div class="mac-cmd"><span style="color:var(--blue);">$ </span><span data-role="ktyped" data-full="${esc(sc.command || "jev.decide(trace, schema=RouteAction)")}"></span></div>
+          ${outs}
+        </div>
+      </div>
+      <div class="bento blue-glow" data-role="b-tile" data-ti="2">
+        <div class="b4-thesis">${sc.cta || esc(cleanText(sc.narration || "下一代架构的真正起点"))}</div>
+      </div>
+    `;
+  }
+
+  window.__loadSpec = async function(spec) {
+    SPEC = spec;
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    document.getElementById("ak-brand").textContent = cleanText(spec.brand_badge || "KEYNOTE BENTO");
+    const scenes = spec.scenes || [];
+    document.getElementById("ak-prog").innerHTML = scenes.map((_, i) =>
+      `<div class="ak-pseg"><div class="ak-pfill" id="akp-${i}"></div></div>`
+    ).join("");
+    const root = document.getElementById("ak-root");
+    root.innerHTML = "";
+    STAGES = [];
+    scenes.forEach((sc, i) => {
+      const div = document.createElement("div");
+      div.className = "ak-stage";
+      div.innerHTML = buildStageHtml(sc, i);
+      root.appendChild(div);
+      STAGES.push({ el: div, sc, idx: i });
+    });
+    drawAurora(0);
+    await waitAllImgs(root);
+  };
+
+  window.__seek = async function(t) {
+    if (!SPEC || !STAGES.length) return;
+    drawAurora(t);
+    let activeIdx = STAGES.length - 1;
+    for (let i = 0; i < STAGES.length; i++) {
+      if (t < STAGES[i].sc.end) { activeIdx = i; break; }
+    }
+    const imgTasks = [];
+    STAGES.forEach(({ el, sc, idx }) => {
+      const dur = Math.max(0.1, sc.end - sc.start);
+      const pf = document.getElementById(`akp-${idx}`);
+      if (pf) {
+        if (idx < activeIdx) pf.style.width = "100%";
+        else if (idx > activeIdx) pf.style.width = "0%";
+        else pf.style.width = `${(clamp((t - sc.start) / dur) * 100).toFixed(1)}%`;
+      }
+      const fin = idx === 0 ? 1.0 : smoothstep(seg(t, sc.start - 0.22, sc.start + 0.26));
+      const fout = idx === STAGES.length - 1 ? 1.0 : (1.0 - smoothstep(seg(t, sc.end - 0.22, sc.end + 0.26)));
+      const vis = fin * fout;
+      if (vis < 0.005) { el.style.visibility = "hidden"; el.style.opacity = "0"; return; }
+      el.style.visibility = "visible";
+      el.style.opacity = vis.toFixed(3);
+      const lt = Math.max(0, t - sc.start);
+
+      el.querySelectorAll("img[data-broll]").forEach(img => {
+        const dir = img.getAttribute("data-broll");
+        const off = parseInt(img.getAttribute("data-offset") || "0", 10);
+        imgTasks.push(setImgAndDecode(img, brollFrameUrl(dir, lt, 150, 30, off)));
+      });
+      el.querySelectorAll('[data-role="b-tile"]').forEach(tile => {
+        const ti = parseInt(tile.getAttribute("data-ti") || "0", 10);
+        const p = easeOutBack(seg(lt, 0.04 + ti * 0.24, 0.54 + ti * 0.24));
+        const op = clamp(seg(lt, 0.04 + ti * 0.24, 0.28 + ti * 0.24));
+        tile.style.opacity = op.toFixed(3);
+        tile.style.transform = `translate3d(0, ${((1 - p) * 26).toFixed(1)}px, 0) scale(${(0.95 + 0.05 * p).toFixed(3)})`;
+      });
+      const wv = el.querySelector('[data-role="wave"]');
+      if (wv) drawNeuralWave(wv, t);
+      const d1 = el.querySelector('[data-role="bus-dot"]');
+      const d2 = el.querySelector('[data-role="bus-dot2"]');
+      if (d1) d1.setAttribute("cx", String(60 + ((t * 280) % 748)));
+      if (d2) d2.setAttribute("cx", String(60 + (((t * 280) + 374) % 748)));
+
+      el.querySelectorAll('[data-role="kbar"]').forEach((bar, bi) => {
+        const pct = parseFloat(bar.getAttribute("data-pct") || "80");
+        bar.style.width = `${(pct * easeOutExpo(seg(lt, 0.18 + bi * 0.25, 1.15 + bi * 0.25))).toFixed(1)}%`;
+      });
+      el.querySelectorAll('[data-role="knum"]').forEach((elN, ni) => {
+        const val = parseFloat(elN.getAttribute("data-val") || "0");
+        const suf = elN.getAttribute("data-suf") || "";
+        elN.textContent = String(Math.round(val * easeOutExpo(seg(lt, 0.18 + ni * 0.25, 1.15 + ni * 0.25)))) + suf;
+      });
+      const ring = el.querySelector('[data-role="kring"]');
+      if (ring) {
+        const p = easeOutExpo(seg(lt, 0.35, 1.45));
+        ring.setAttribute("stroke-dashoffset", String((452 * (1 - 0.88 * p)).toFixed(1)));
+      }
+      const typ = el.querySelector('[data-role="ktyped"]');
+      if (typ) {
+        const full = typ.getAttribute("data-full") || "";
+        typ.textContent = full.slice(0, Math.floor(clamp((lt - 0.12) / Math.min(1.2, dur * 0.32)) * full.length));
+      }
+    });
+    if (imgTasks.length) await Promise.all(imgTasks);
+
+    const subEl = document.getElementById("sub-text");
+    const subs = STAGES[activeIdx].sc.subtitles || [];
+    let cur = null;
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) { cur = subs[i]; break; }
+    }
+    subEl.textContent = cur ? cleanText(cur.text) : "";
+  };
+
+  window.__renderCover = async function() {
+    if (!SPEC || !SPEC.cover) return;
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const el = document.getElementById("cover-mode");
+    el.style.display = "block";
+    const pills = (c.pills || []).slice(0, 3).map(p => `<div class="ak-cov-pill">${esc(cleanText(p))}</div>`).join("");
+    el.innerHTML = `
+      <div class="ak-cov">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="ak-chip"><i></i>${esc(cleanText(c.tag || "KEYNOTE · BENTO"))}</div>
+          <div style="font-family:var(--font-mono);font-size:20px;color:#94a3b8;">PRO · 2026</div>
+        </div>
+        <div class="ak-cov-hero">
+          <img src="${mediaUrl("rtx4090_gk03.png")}" alt="Hero Silicon" />
+          <div class="gm-badge">APPLE BENTO · 30FPS</div>
+        </div>
+        <div class="ak-cov-num grad-text">${esc(cleanText(c.kicker_num || "70 ms"))}</div>
+        <div class="ak-cov-title">${c.headline_html || esc(cleanText(c.headline || ""))}</div>
+        <div class="bento-sub" style="font-size:29px;">${esc(cleanText(c.subtitle || ""))}</div>
+        <div class="ak-cov-pills">${pills}</div>
+      </div>
+    `;
+    await waitAllImgs(el);
+  };
+})();
+</script>
+</body>
+</html>

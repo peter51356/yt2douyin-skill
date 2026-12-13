@@ -1501,13 +1501,16 @@ def activate_video_version(out_dir: Path, spec_path: Path, ver_id: str) -> dict[
 # ─── 7. Account-First Multi-Video Asset Registry & Shared Voice Pool ───
 
 LOOK_OPTIONS: list[dict[str, str]] = [
-    {"id": "danche_tech", "name": "🔧 单车酒吧搞机社风 (纯黑底 + 绿标微信气泡 + PCB硬核PK)", "desc": "纯黑抖音原生底 + NVIDIA绿标 + 微信对话气泡 + 双面PCB拆解与显卡PK"},
-    {"id": "silicon_decode", "name": "🔬 硅芯解骇·冷月风 (深灰暗房 + 钛金架构 + 矩阵可视化)", "desc": "深灰线框暗房 + 钛金硬件博物馆陈列 + 4x4张量矩阵乘加动态演进"},
-    {"id": "cinema_poem", "name": "暮色院线诗篇 (Kodak暖金胶片 + 大提琴弦乐 · 推荐)", "desc": "复刻《暮色叙事诗》暗调暖金光晕 + 无框中英双语字幕 + 大提琴呼吸配乐"},
-    {"id": "tabletop", "name": "瑞士暖白画报 (onetake Tabletop)", "desc": "暖纸白底 + 墨黑大字 + 朱红强调 + 运镜连拍"},
-    {"id": "paper", "name": "极简纯白科技 (onetake Paper)", "desc": "纯白留白 + 翡翠绿数据信号"},
-    {"id": "ultramarine", "name": "克莱因海报蓝 (onetake Ultramarine)", "desc": "高饱和电光蓝 + 亮黄视觉冲击"},
-    {"id": "dusk", "name": "暗夜紫胶片 (onetake Dusk)", "desc": "暗夜黑紫 + 暖米白排版 + 电影微光"},
+    {"id": "danche_tech", "name": "🔧 单车酒吧搞机社风 (纯黑底 + 绿标微信气泡 + PCB硬核PK)", "desc": "纯黑抖音原生底 + NVIDIA绿标 + 微信对话气泡 + 双面PCB拆解与实时遥测", "gif": "/assets/style_gifs/danche_tech.gif", "badge": "30fps 实拍+遥测"},
+    {"id": "silicon_decode", "name": "🔬 硅芯解骇·冷月风 (深灰暗房 + 钛金架构 + 矩阵可视化)", "desc": "深灰线框暗房 + 钛金硬件棚拍 + AD102红外变焦 + 4x4张量矩阵", "gif": "/assets/style_gifs/silicon_decode.gif", "badge": "30fps 实拍+矩阵"},
+    {"id": "apple_keynote", "name": "🍎 苹果发布会 Bento 风 (流体极光 + 毛玻璃网格 + 动态波形)", "desc": "WWDC 暗黑流体极光 + Specular毛玻璃 Bento 卡片 + 弹性跑分胶囊条与进度环", "gif": "/assets/style_gifs/apple_keynote.gif", "badge": "30fps 流体毛玻璃"},
+    {"id": "cyber_radar", "name": "⚡ 赛博情报雷达 HUD 风 (实时声呐雷达 + 激光扫描 + 示波器)", "desc": "暗夜战术栅格 + 360°旋转雷达锁定 + 实时双通道示波器 + 实拍扫描框", "gif": "/assets/style_gifs/cyber_radar.gif", "badge": "30fps 雷达HUD"},
+    {"id": "whiteboard_sketch", "name": "✏️ 手绘白板·费曼笔记风 (点阵纸 + 实时手绘墨迹 + 拍立得实拍)", "desc": "暖白点阵笔记本 + 30fps自绘制红蓝手绘箭头与荧光笔 + 胶带贴纸拍立得实拍", "gif": "/assets/style_gifs/whiteboard_sketch.gif", "badge": "30fps 手绘干货"},
+    {"id": "cinema_poem", "name": "🎞️ 暮色院线诗篇 (Kodak暖金胶片 + 大提琴弦乐)", "desc": "暗调暖金光晕 + 无框中英双语字幕 + 大提琴侧链呼吸配乐", "gif": "/assets/style_gifs/cinema_poem.gif", "badge": "30fps 胶片叙事"},
+    {"id": "tabletop", "name": "📰 瑞士暖白画报 (onetake Tabletop)", "desc": "暖纸白底 + 墨黑大字 + 朱红强调 + 运镜连拍", "gif": "/assets/style_gifs/tabletop.gif", "badge": "24fps 杂志镜运"},
+    {"id": "paper", "name": "📄 极简纯白科技 (onetake Paper)", "desc": "纯白留白 + 翡翠绿数据信号", "gif": "/assets/style_gifs/tabletop.gif", "badge": "24fps 杂志镜运"},
+    {"id": "ultramarine", "name": "🟦 克莱因海报蓝 (onetake Ultramarine)", "desc": "高饱和电光蓝 + 亮黄视觉冲击", "gif": "/assets/style_gifs/tabletop.gif", "badge": "24fps 杂志镜运"},
+    {"id": "dusk", "name": "🌃 暗夜紫胶片 (onetake Dusk)", "desc": "暗夜黑紫 + 暖米白排版 + 电影微光", "gif": "/assets/style_gifs/cinema_poem.gif", "badge": "24fps 杂志镜运"},
 ]
 
 
@@ -2320,3 +2323,58 @@ def export_project_srt_bytes(proj_dir: Path) -> bytes:
     if lines:
         srt_p.write_bytes(raw)
     return raw
+
+
+def export_project_gif(
+    proj_dir: Path,
+    out_gif: Path | None = None,
+    width: int = 300,
+    fps: int = 12,
+    max_colors: int = 112,
+    force: bool = False,
+) -> Path:
+    """Build a crisp 2-pass palette-quantized multi-beat animated GIF highlight from `video.mp4`."""
+    import imageio_ffmpeg
+
+    vid = proj_dir / "video.mp4"
+    if not vid.is_file():
+        raise FileNotFoundError(f"未找到成片 video.mp4: {proj_dir}")
+    target_gif = out_gif if out_gif is not None else (proj_dir / "preview.gif")
+    if (not force) and target_gif.is_file() and target_gif.stat().st_mtime >= vid.stat().st_mtime and target_gif.stat().st_size > 8000:
+        return target_gif
+
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    # Read duration from timings.json or ffmpeg probe
+    dur = 30.0
+    tp = proj_dir / "timings.json"
+    if tp.is_file():
+        try:
+            dur = float(json.loads(tp.read_text(encoding="utf-8")).get("total_duration") or 30.0)
+        except Exception:
+            dur = 30.0
+    if dur < 4.0:
+        dur = 12.0
+
+    # Sample 3 crisp motion windows across Beat 1, Beat 2, and Beat 3 (0.95s each = 2.85s seamless loop)
+    t1 = round(max(1.2, dur * 0.14), 2)
+    t2 = round(max(t1 + 1.5, dur * 0.42), 2)
+    t3 = round(max(t2 + 1.5, dur * 0.68), 2)
+    seg_len = 0.95
+    if dur < 8.0:
+        fc = f"[0:v]trim=start=0.5:duration={min(2.8, dur - 0.5):.2f},setpts=PTS-STARTPTS,fps={fps},scale={width}:-2:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors={max_colors}:stats_mode=diff[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3"
+    else:
+        fc = (
+            f"[0:v]trim=start={t1}:duration={seg_len},setpts=PTS-STARTPTS[v0];"
+            f"[0:v]trim=start={t2}:duration={seg_len},setpts=PTS-STARTPTS[v1];"
+            f"[0:v]trim=start={t3}:duration={seg_len},setpts=PTS-STARTPTS[v2];"
+            f"[v0][v1][v2]concat=n=3:v=1:a=0,fps={fps},scale={width}:-2:flags=lanczos,split[s0][s1];"
+            f"[s0]palettegen=max_colors={max_colors}:stats_mode=diff[p];"
+            f"[s1][p]paletteuse=dither=bayer:bayer_scale=3"
+        )
+    target_gif.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [ff, "-y", "-v", "error", "-i", str(vid), "-filter_complex", fc, "-loop", "0", str(target_gif)],
+        check=True,
+        creationflags=WIN_NO_WINDOW,
+    )
+    return target_gif

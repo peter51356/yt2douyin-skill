@@ -420,6 +420,30 @@ class StudioHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(raw_srt)
             return
+        if path == "/api/projects/export.gif":
+            qs = urllib.parse.parse_qs(parsed.query)
+            req_pid = (qs.get("id") or [""])[0]
+            pdir = _proj_dir(req_pid or None)
+            try:
+                gif_p = studio_addons.export_project_gif(pdir, width=320, fps=12)
+                raw_gif = gif_p.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/gif")
+                self.send_header("Content-Disposition", f'attachment; filename="{pdir.name}.gif"')
+                self.send_header("Content-Length", str(len(raw_gif)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(raw_gif)
+            except Exception as exc:  # noqa: BLE001
+                self._send_json({"ok": False, "error": str(exc)}, status=400)
+            return
+        if path.startswith("/assets/"):
+            rel = path[len("/assets/") :]
+            if ".." in rel or "\\" in rel or rel.startswith("/"):
+                self.send_error(403, "Forbidden")
+                return
+            self._serve_file_range(REPO_ROOT / "assets" / rel)
+            return
         if path == "/api/state":
             self._send_json(_build_state())
             return

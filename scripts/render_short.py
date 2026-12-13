@@ -127,6 +127,57 @@ def resolve_look_profile(spec: dict[str, Any], repo_root: Path) -> dict[str, Any
             "sheet_bg": (12, 14, 19),
             "sheet_border": (229, 185, 92),
         }
+    if look == "apple_keynote":
+        return {
+            "look": "apple_keynote",
+            "template": repo_root / "templates" / "apple_keynote_bento.html",
+            "fps": 30,
+            "crf": "18",
+            "bgm_file": "Chill_Wave.mp3",
+            "bgm_start": float(spec.get("bgm_start_sec", 42.0)),
+            "idle_gain": 0.14,
+            "duck_gain": 0.065,
+            "fade_in": 0.35,
+            "fade_out": 0.90,
+            "bgm_tag": "bgm:Chill_Wave_keynote",
+            "sheet_title": "苹果发布会 Bento 风 · 9:16 流体毛玻璃分镜效果图 (1080x1920 @ 30fps)",
+            "sheet_bg": (7, 9, 15),
+            "sheet_border": (41, 151, 255),
+        }
+    if look == "cyber_radar":
+        return {
+            "look": "cyber_radar",
+            "template": repo_root / "templates" / "cyber_radar_hud.html",
+            "fps": 30,
+            "crf": "18",
+            "bgm_file": "Heroic_Age.mp3",
+            "bgm_start": float(spec.get("bgm_start_sec", 24.0)),
+            "idle_gain": 0.15,
+            "duck_gain": 0.070,
+            "fade_in": 0.25,
+            "fade_out": 0.75,
+            "bgm_tag": "bgm:Heroic_Age_cyber",
+            "sheet_title": "赛博情报雷达 HUD 风 · 9:16 量子终端分镜效果图 (1080x1920 @ 30fps)",
+            "sheet_bg": (4, 10, 18),
+            "sheet_border": (0, 240, 255),
+        }
+    if look == "whiteboard_sketch":
+        return {
+            "look": "whiteboard_sketch",
+            "template": repo_root / "templates" / "whiteboard_feynman.html",
+            "fps": 30,
+            "crf": "18",
+            "bgm_file": "Chill_Wave.mp3",
+            "bgm_start": float(spec.get("bgm_start_sec", 6.0)),
+            "idle_gain": 0.12,
+            "duck_gain": 0.055,
+            "fade_in": 0.30,
+            "fade_out": 0.80,
+            "bgm_tag": "bgm:Chill_Wave_sketch",
+            "sheet_title": "手绘白板 · 费曼秒懂图解风 9:16 分镜效果图 (1080x1920 @ 30fps)",
+            "sheet_bg": (246, 241, 230),
+            "sheet_border": (25, 113, 194),
+        }
     return {
         "look": look,
         "template": repo_root / "templates" / "vertical_explainer.html",
@@ -827,10 +878,13 @@ def build_storyboard_sheet(
 
     title_font = load_cjk_font(28)
     label_font = load_cjk_font(22)
+    is_light_bg = sum(bg_col) > 500
+    title_fill = (24, 32, 48) if is_light_bg else (246, 238, 220)
+    label_fill = (51, 65, 85) if is_light_bg else (216, 222, 232)
     draw.text(
         (pad, 20),
         sheet_title,
-        fill=(246, 238, 220),
+        fill=title_fill,
         font=title_font,
     )
 
@@ -845,7 +899,7 @@ def build_storyboard_sheet(
         )
         sheet.paste(tile, (x, y))
         draw.rectangle([x, y, x + tile_w - 1, y + tile_h - 1], outline=border_col, width=2)
-        draw.text((x + 6, y + tile_h + 8), label, fill=(216, 222, 232), font=label_font)
+        draw.text((x + 6, y + tile_h + 8), label, fill=label_fill, font=label_font)
 
     sheet.save(out_path, format="PNG", optimize=True)
 
@@ -884,7 +938,7 @@ def render_video_and_previews(
 
     merged_spec = dict(merged_spec)
     merged_spec["media_base_url"] = (repo_root / "assets" / "real_media").resolve().as_uri()
-    if prof["look"] in ("danche_tech", "silicon_decode"):
+    if prof["look"] in ("danche_tech", "silicon_decode", "apple_keynote", "cyber_radar", "whiteboard_sketch"):
         ensure_real_broll_frames(repo_root)
     srt_path = write_srt_files(merged_spec, out_dir)
 

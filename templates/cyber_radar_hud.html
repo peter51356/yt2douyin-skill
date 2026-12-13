@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · 赛博情报局 量子雷达 HUD 风 (1080x1920 @ 30fps)</title>
+<style>
+  :root {
+    --bg: #030810;
+    --cyan: #00f0ff;
+    --lime: #a3e635;
+    --amber: #ffb000;
+    --red: #ff3b5c;
+    --panel: rgba(6, 16, 28, 0.86);
+    --ink: #f0f9ff;
+    --muted: #7dd3fc;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: var(--bg); color: var(--ink); font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  #app {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background:
+      linear-gradient(to right, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 240, 255, 0.045) 1px, transparent 1px),
+      radial-gradient(circle at 50% 24%, rgba(0, 240, 255, 0.14) 0%, #030810 66%);
+    background-size: 64px 64px, 64px 64px, 100% 100%;
+  }
+  #hud-bg-canvas { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 1; }
+
+  .cy-top {
+    position: absolute; left: 64px; width: 868px; top: 82px; z-index: 20;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .cy-prog { display: flex; gap: 8px; height: 4px; }
+  .cy-pseg { flex: 1; background: rgba(0, 240, 255, 0.16); overflow: hidden; }
+  .cy-pfill { height: 100%; width: 0%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+  .cy-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--cyan);
+    letter-spacing: 0.1em;
+  }
+  .cy-rec { color: var(--amber); display: inline-flex; align-items: center; gap: 7px; }
+  .cy-rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--red); display: inline-block; box-shadow: 0 0 10px var(--red); }
+
+  .cy-stage {
+    position: absolute; left: 64px; top: 152px; width: 868px; height: 1236px; z-index: 10;
+    display: flex; flex-direction: column; justify-content: center; gap: 18px;
+    opacity: 0; visibility: hidden;
+  }
+
+  /* Tactical HUD Corner-Bracket Panel */
+  .hud-box {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid rgba(0, 240, 255, 0.34);
+    padding: 20px 24px;
+    box-shadow: 0 0 32px rgba(0, 240, 255, 0.08);
+  }
+  .hud-box::before, .hud-box::after {
+    content: ""; position: absolute; width: 18px; height: 18px; pointer-events: none;
+  }
+  .hud-box::before { top: -2px; left: -2px; border-top: 3px solid var(--cyan); border-left: 3px solid var(--cyan); }
+  .hud-box::after { bottom: -2px; right: -2px; border-bottom: 3px solid var(--cyan); border-right: 3px solid var(--cyan); }
+  .hud-box.amber { border-color: rgba(255, 176, 0, 0.50); }
+  .hud-box.amber::before, .hud-box.amber::after { border-color: var(--amber); }
+  .hud-box.lime { border-color: rgba(163, 230, 53, 0.58); }
+  .hud-box.lime::before, .hud-box.lime::after { border-color: var(--lime); }
+
+  .hud-sec {
+    font-family: var(--font-mono); font-size: 38px; font-weight: 900; color: #ffffff;
+    display: flex; align-items: center; gap: 14px; letter-spacing: 0.04em;
+  }
+  .hud-sec span { color: var(--cyan); }
+
+  .hud-media {
+    position: relative; overflow: hidden; background: #02060c;
+    border: 1.5px solid rgba(0, 240, 255, 0.50);
+  }
+  .hud-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .crop-clean { transform: scale(1.13); transform-origin: 64% 58%; }
+  .scanline {
+    position: absolute; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    box-shadow: 0 0 18px var(--cyan);
+    z-index: 5; pointer-events: none;
+  }
+  .hud-tag {
+    position: absolute; top: 10px; left: 10px; z-index: 6;
+    background: rgba(3, 8, 16, 0.86); border: 1px solid var(--cyan);
+    padding: 4px 12px; font-family: var(--font-mono); font-size: 16px; font-weight: 800; color: var(--cyan);
+  }
+  .hud-tag.amber { border-color: var(--amber); color: var(--amber); }
+
+  /* Beat 1: Radar + B-Roll */
+  .c1-top { display: grid; grid-template-columns: 300px 1fr; gap: 18px; height: 310px; }
+  .radar-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; }
+  .c1-hero { font-family: var(--font-mono); font-size: 84px; font-weight: 900; color: var(--cyan); line-height: 1.04; text-shadow: 0 0 28px rgba(0,240,255,0.4); }
+  .c1-sub { font-size: 27px; font-weight: 700; color: #e2e8f0; line-height: 1.42; margin-top: 10px; }
+
+  /* Beat 2: Tactical Target Lock */
+  .c2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .c2-img { height: 175px; margin-bottom: 12px; }
+  .c2-name { font-size: 30px; font-weight: 900; color: #fff; }
+  .c2-val { font-family: var(--font-mono); font-size: 44px; font-weight: 900; margin: 6px 0; }
+  .c2-note { font-size: 22px; color: #cbd5e1; line-height: 1.4; }
+
+  /* Beat 3: Live Oscilloscope + Telemetry Readouts */
+  .osc-canvas { width: 100%; height: 180px; display: block; background: rgba(2, 10, 18, 0.92); border: 1px solid rgba(0,240,255,0.3); }
+  .c3-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .c3-num { font-family: var(--font-mono); font-size: 76px; font-weight: 900; line-height: 1.0; color: var(--lime); text-shadow: 0 0 22px rgba(163,230,53,0.4); }
+
+  /* Beat 4: Uplink Terminal */
+  .cy-cmd { font-family: var(--font-mono); font-size: 24px; font-weight: 700; color: #ffffff; word-break: break-word; line-height: 1.4; }
+  .cy-rule { font-size: 24px; font-weight: 700; color: #dbeafe; padding: 10px 14px; border-left: 4px solid var(--cyan); background: rgba(0,240,255,0.07); }
+  .cy-verdict { font-size: 34px; font-weight: 900; color: #ffffff; line-height: 1.36; }
+  .cy-verdict span { color: var(--lime); }
+
+  .subtitle-zone {
+    position: absolute; left: 64px; width: 868px; bottom: 356px; z-index: 25;
+    pointer-events: none; text-align: center; min-height: 98px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  #sub-text {
+    font-size: 38px; font-weight: 900; line-height: 1.35; color: #ffffff;
+    text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 0 18px rgba(0, 240, 255, 0.55);
+  }
+
+  #cover-mode {
+    display: none; position: absolute; inset: 0; z-index: 35;
+    background: radial-gradient(circle at 50% 35%, rgba(0,240,255,0.20) 0%, #030810 68%);
+  }
+  .cy-cov {
+    position: absolute; left: 68px; right: 68px; top: 290px; bottom: 306px;
+    background: rgba(5, 14, 24, 0.90); border: 2px solid var(--cyan);
+    padding: 36px 40px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cy-cov-img { height: 315px; border: 1.5px solid var(--cyan); overflow: hidden; position: relative; }
+  .cy-cov-img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.13); transform-origin: 60% 56%; }
+  .cy-cov-num { font-family: var(--font-mono); font-size: 98px; font-weight: 900; color: var(--cyan); line-height: 0.95; }
+  .cy-cov-h { font-size: 76px; font-weight: 900; line-height: 1.1; color: #fff; }
+  .cy-cov-h span { color: var(--lime); }
+  .cy-cov-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .cy-cov-pill { border: 1px solid rgba(0,240,255,0.45); background: rgba(0,240,255,0.08); padding: 14px 8px; text-align: center; font-size: 23px; font-weight: 800; color: #e0f2fe; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="hud-bg-canvas" width="1080" height="1920"></canvas>
+  <div id="video-mode">
+    <div class="cy-top">
+      <div class="cy-prog" id="cy-prog"></div>
+      <div class="cy-meta">
+        <span id="cy-brand">INTEL // CYBER RADAR</span>
+        <span class="cy-rec"><i></i>REC <span id="cy-tc">00:00.0</span></span>
+      </div>
+    </div>
+    <div id="cy-root"></div>
+    <div class="subtitle-zone"><div id="sub-text"></div></div>
+  </div>
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const EXPO = 1 - Math.pow(2, -10);
+  const easeOutExpo = u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * clamp(u))) / EXPO);
+
+  let SPEC = null;
+  let STAGES = [];
+
+  function cleanText(s) { return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖🍎✏️🔬🔧]/gu, "").trim(); }
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function mediaUrl(rel) {
+    const base = (SPEC && SPEC.media_base_url) ? SPEC.media_base_url.replace(/\/+$/, "") : "../assets/real_media";
+    return `${base}/${rel}`;
+  }
+  function brollFrameUrl(dirName, localT, total = 150, fps = 30, offset = 0) {
+    const idx = ((Math.floor(Math.max(0, localT) * fps) + offset) % total) + 1;
+    return mediaUrl(`${dirName}/f_${String(idx).padStart(3, "0")}.jpg`);
+  }
+  async function setImgAndDecode(imgEl, url) {
+    if (!imgEl || imgEl.dataset.cur === url) return;
+    imgEl.dataset.cur = url;
+    imgEl.src = url;
+    try { await imgEl.decode(); } catch (_) {}
+  }
+  async function waitAllImgs(root) {
+    await Promise.all(Array.from(root.querySelectorAll("img")).map(im =>
+      (im.complete && im.naturalWidth > 0) ? Promise.resolve() : im.decode().catch(() => {})
+    ));
+  }
+
+  function drawBgNodes(t) {
+    const cv = document.getElementById("hud-bg-canvas");
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, 1080, 1920);
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.10)";
+    ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
+    const pts = [];
+    for (let i = 0; i < 14; i++) {
+      const x = ((i * 197 + t * (16 + (i % 4) * 5)) % 1080);
+      const y = 140 + ((i * 263) % 1450) + Math.sin(t * 1.1 + i) * 18;
+      pts.push([x, y]);
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+    for (let i = 0; i < pts.length; i++) {
+      for (let j = i + 1; j < pts.length; j++) {
+        const d = Math.hypot(pts[i][0] - pts[j][0], pts[i][1] - pts[j][1]);
+        if (d < 260) { ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[j][0], pts[j][1]); ctx.stroke(); }
+      }
+    }
+  }
+
+  function drawRadar(cv, t) {
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height, cx = W / 2, cy = H / 2, R = 112;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(0, 240, 255, 0.28)";
+    ctx.lineWidth = 1.5;
+    [38, 76, 112].forEach(r => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    const ang = t * 2.4;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(ang);
+    const grad = ctx.createLinearGradient(0, 0, R, 0);
+    grad.addColorStop(0, "rgba(0, 240, 255, 0.45)");
+    grad.addColorStop(1, "rgba(0, 240, 255, 0.02)");
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R, -0.55, 0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R, 0); ctx.stroke();
+    ctx.restore();
+    // Target blips
+    const blips = [[cx + 46, cy - 34, "#a3e635"], [cx - 58, cy + 44, "#ffb000"]];
+    blips.forEach(([bx, by, col], bi) => {
+      const pulse = 5 + Math.sin(t * 6 + bi) * 3;
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(bx, by, pulse + 6, 0, Math.PI * 2); ctx.stroke();
+    });
+  }
+
+  function drawOsc(cv, t) {
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(0,240,255,0.12)";
+    for (let y = 30; y < H; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    const waves = [
+      { col: "#a3e635", amp: 56, freq: 0.022, spd: 5.2, lw: 3.4 },
+      { col: "#00f0ff", amp: 32, freq: 0.036, spd: 3.5, lw: 2.2 },
+    ];
+    waves.forEach(w => {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 4) {
+        const y = H / 2 + Math.sin(x * w.freq + t * w.spd) * w.amp * (0.65 + 0.35 * Math.sin(x * 0.008 - t * 2));
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = w.col; ctx.lineWidth = w.lw; ctx.stroke();
+    });
+  }
+
+  function sceneBucket(sc, idx) {
+    const tp = String(sc.type || "");
+    if (["punch_split", "wechat_hook", "chronicle_3d"].includes(tp)) return 0;
+    if (["versus_pill", "pcb_anatomy", "hardware_duel"].includes(tp)) return 1;
+    if (["speed_gauges", "gpu_pk", "matrix_mac"].includes(tp)) return 2;
+    if (["clean_cmd", "checklist_cta", "die_anatomy"].includes(tp)) return 3;
+    return idx % 4;
+  }
+
+  function buildStageHtml(sc, idx) {
+    const b = sceneBucket(sc, idx);
+    const title = cleanText(sc.green_tag || sc.section_title || sc.kicker || `SECTOR 0${idx + 1}`);
+
+    if (b === 0) {
+      const hero = cleanText(sc.hero || (SPEC && SPEC.cover && SPEC.cover.kicker_num) || "220 tok/s");
+      const line1 = cleanText(sc.reply || sc.badge || sc.verdict || "");
+      const myth = cleanText(sc.myth || (Array.isArray(sc.bubbles) ? sc.bubbles.join(" / ") : "") || "");
+      return `
+        <div class="hud-sec"><span>// 01</span> ${esc(title)}</div>
+        <div class="c1-top">
+          <div class="hud-box radar-box">
+            <canvas data-role="radar" width="260" height="250"></canvas>
+            <div style="font-family:var(--font-mono);font-size:16px;color:var(--lime);margin-top:4px;">TARGET LOCKED · 99.6%</div>
+          </div>
+          <div class="hud-media">
+            <img data-broll="broll_gpu_macro" data-offset="10" class="crop-clean" src="${brollFrameUrl("broll_gpu_macro", 0, 150, 30, 10)}" alt="GPU Tactical Feed" />
+            <div class="scanline" data-role="scan"></div>
+            <div class="hud-tag">LIVE FEED · RTX CORE</div>
+          </div>
+        </div>
+        <div class="hud-box lime">
+          <div style="font-family:var(--font-mono);font-size:18px;color:var(--lime);letter-spacing:0.1em;">[ INTEL VERIFIED // REAL BENCHMARK ]</div>
+          <div class="c1-hero" style="margin-top:8px;">${esc(hero)}</div>
+          <div class="c1-sub" style="color:#ffffff;">${esc(line1)}</div>
+        </div>
+        <div class="hud-box amber">
+          <div style="font-family:var(--font-mono);font-size:17px;color:var(--amber);">[ MYTH INTERCEPTED ]</div>
+          <div class="c1-sub" style="font-size:25px;margin-top:6px;">${esc(myth || sc.narration || "")}</div>
+        </div>
+      `;
+    }
+
+    if (b === 1) {
+      const lTitle = cleanText(sc.bad_title || sc.left_gpu || "传统全塞显存");
+      const rTitle = cleanText(sc.good_title || sc.right_gpu || "Strata 冷热分流");
+      const lBadge = cleanText(sc.cold_badge || sc.left_metric || "BOTTLENECK");
+      const rBadge = cleanText(sc.hot_badge || sc.right_metric || "99.6% HIT");
+      const lNote = cleanText(sc.bad_note || "全塞显存爆容掉速");
+      const rNote = cleanText(sc.good_note || "高频热脑锁显存 · 词表卸载内存");
+      return `
+        <div class="hud-sec"><span>// 02</span> ${esc(title)}</div>
+        <div class="c2-grid">
+          <div class="hud-box amber">
+            <div class="hud-media c2-img"><img class="crop-clean" src="${mediaUrl("rtx4090_fe.png")}" alt="Legacy Card" /><div class="hud-tag amber">BOTTLENECK</div></div>
+            <div class="c2-name">${esc(lTitle)}</div>
+            <div class="c2-val" style="color:var(--amber);">${esc(lBadge)}</div>
+            <div class="c2-note">${esc(lNote)}</div>
+          </div>
+          <div class="hud-box lime">
+            <div class="hud-media c2-img"><img class="crop-clean" src="${mediaUrl("titan_10.png")}" alt="Split PCB" /><div class="hud-tag">LOCKED · OPTIMAL</div></div>
+            <div class="c2-name">${esc(rTitle)}</div>
+            <div class="c2-val" style="color:var(--lime);">${esc(rBadge)}</div>
+            <div class="c2-note">${esc(rNote)}</div>
+          </div>
+        </div>
+        <div class="hud-media" style="height:325px;">
+          <img data-broll="broll_nvidia_smi_live" data-offset="20" src="${brollFrameUrl("broll_nvidia_smi_live", 0, 150, 30, 20)}" alt="Real Telemetry" />
+          <div class="scanline" data-role="scan"></div>
+          <div class="hud-tag">HOST TELEMETRY // RTX 3080 20GB</div>
+        </div>
+      `;
+    }
+
+    if (b === 2) {
+      const g = sc.gauges || [];
+      const v0 = Number(sc.left_val != null ? sc.left_val : (g[0] ? g[0].value : 90));
+      const v1 = Number(sc.right_val != null ? sc.right_val : (g[1] ? g[1].value : 220));
+      const l0 = cleanText(sc.left_gpu || (g[0] && g[0].label) || "BASELINE");
+      const l1 = cleanText(sc.right_gpu || (g[1] && g[1].label) || "TARGET PEAK");
+      const unit = cleanText(sc.speed_unit || (g[0] && g[0].suffix) || "tok/s");
+      return `
+        <div class="hud-sec"><span>// 03</span> ${esc(title)}</div>
+        <div class="hud-box">
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:17px;color:var(--cyan);margin-bottom:10px;">
+            <span>LIVE SIGNAL OSCILLOSCOPE</span><span>CH1: 3080 SPLIT  |  CH2: 4090 STOCK</span>
+          </div>
+          <canvas class="osc-canvas" data-role="osc" width="816" height="180"></canvas>
+        </div>
+        <div class="c3-stats">
+          <div class="hud-box amber">
+            <div style="font-family:var(--font-mono);font-size:18px;color:var(--amber);">${esc(l0)}</div>
+            <div class="c3-num" style="color:var(--amber);text-shadow:none;margin-top:8px;" data-role="cnum" data-val="${v0}">0</div>
+            <div style="font-size:22px;color:#cbd5e1;margin-top:6px;">${esc(unit)}</div>
+          </div>
+          <div class="hud-box lime">
+            <div style="font-family:var(--font-mono);font-size:18px;color:var(--lime);">${esc(l1)}</div>
+            <div class="c3-num" style="margin-top:8px;" data-role="cnum" data-val="${v1}">0</div>
+            <div style="font-size:22px;color:#e0f2fe;margin-top:6px;">${esc(unit)} · ${esc(cleanText(sc.banner_pill || "+144% WIN"))}</div>
+          </div>
+        </div>
+        <div class="hud-media" style="height:310px;">
+          <img data-broll="broll_silicon_zoom" data-offset="35" src="${brollFrameUrl("broll_silicon_zoom", 0, 150, 30, 35)}" alt="AD102 Silicon Scan" />
+          <div class="scanline" data-role="scan"></div>
+          <div class="hud-tag">SILICON DIE SCAN · ${esc(cleanText(sc.banner_text || "VRAM HIT 99.6%"))}</div>
+        </div>
+      `;
+    }
+
+    const rules = (sc.rules || sc.outputs || []).slice(0, 3).map((r, i) =>
+      `<div class="cy-rule">[0${i + 1}] ${esc(cleanText(String(r).replace(/<[^>]+>/g, "")))}</div>`
+    ).join("");
+    return `
+      <div class="hud-sec"><span>// 04</span> ${esc(title)}</div>
+      <div class="hud-media" style="height:265px;">
+        <img data-broll="broll_nvidia_smi_live" data-offset="75" src="${brollFrameUrl("broll_nvidia_smi_live", 0, 150, 30, 75)}" alt="Live Uplink" />
+        <div class="scanline" data-role="scan"></div>
+        <div class="hud-tag">COMMAND UPLINK // LIVE</div>
+      </div>
+      <div class="hud-box">
+        <div style="font-family:var(--font-mono);font-size:17px;color:var(--cyan);margin-bottom:8px;">&gt; ${esc(sc.terminal_title || "CYBER TELEMETRY SHELL")}</div>
+        <div class="cy-cmd"><span style="color:var(--lime);">$ </span><span data-role="ctyped" data-full="${esc(sc.command || "")}"></span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">${rules}</div>
+      <div class="hud-box lime">
+        <div class="cy-verdict">${sc.cta || esc(cleanText(sc.narration || ""))}</div>
+      </div>
+    `;
+  }
+
+  window.__loadSpec = async function(spec) {
+    SPEC = spec;
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    document.getElementById("cy-brand").textContent = "INTEL // " + cleanText(spec.brand_badge || "CYBER RADAR").slice(0, 26);
+    const scenes = spec.scenes || [];
+    document.getElementById("cy-prog").innerHTML = scenes.map((_, i) =>
+      `<div class="cy-pseg"><div class="cy-pfill" id="cyp-${i}"></div></div>`
+    ).join("");
+    const root = document.getElementById("cy-root");
+    root.innerHTML = "";
+    STAGES = [];
+    scenes.forEach((sc, i) => {
+      const div = document.createElement("div");
+      div.className = "cy-stage";
+      div.innerHTML = buildStageHtml(sc, i);
+      root.appendChild(div);
+      STAGES.push({ el: div, sc, idx: i });
+    });
+    drawBgNodes(0);
+    await waitAllImgs(root);
+  };
+
+  window.__seek = async function(t) {
+    if (!SPEC || !STAGES.length) return;
+    drawBgNodes(t);
+    const mm = String(Math.floor(t / 60)).padStart(2, "0");
+    const ss = (t % 60).toFixed(1).padStart(4, "0");
+    document.getElementById("cy-tc").textContent = `${mm}:${ss}`;
+
+    let activeIdx = STAGES.length - 1;
+    for (let i = 0; i < STAGES.length; i++) {
+      if (t < STAGES[i].sc.end) { activeIdx = i; break; }
+    }
+    const imgTasks = [];
+    STAGES.forEach(({ el, sc, idx }) => {
+      const dur = Math.max(0.1, sc.end - sc.start);
+      const pf = document.getElementById(`cyp-${idx}`);
+      if (pf) {
+        if (idx < activeIdx) pf.style.width = "100%";
+        else if (idx > activeIdx) pf.style.width = "0%";
+        else pf.style.width = `${(clamp((t - sc.start) / dur) * 100).toFixed(1)}%`;
+      }
+      if (idx !== activeIdx) { el.style.visibility = "hidden"; el.style.opacity = "0"; return; }
+      el.style.visibility = "visible";
+      const lt = Math.max(0, t - sc.start);
+      el.style.opacity = clamp(lt / 0.14).toFixed(3);
+
+      el.querySelectorAll("img[data-broll]").forEach(img => {
+        const dir = img.getAttribute("data-broll");
+        const off = parseInt(img.getAttribute("data-offset") || "0", 10);
+        imgTasks.push(setImgAndDecode(img, brollFrameUrl(dir, lt, 150, 30, off)));
+      });
+      el.querySelectorAll('[data-role="scan"]').forEach(sl => {
+        sl.style.top = `${((t * 38) % 100).toFixed(1)}%`;
+      });
+      drawRadar(el.querySelector('[data-role="radar"]'), t);
+      drawOsc(el.querySelector('[data-role="osc"]'), t);
+      el.querySelectorAll('[data-role="cnum"]').forEach((nEl, ni) => {
+        const val = parseFloat(nEl.getAttribute("data-val") || "0");
+        nEl.textContent = String(Math.round(val * easeOutExpo(seg(lt, 0.18 + ni * 0.28, 1.1 + ni * 0.28))));
+      });
+      const typ = el.querySelector('[data-role="ctyped"]');
+      if (typ) {
+        const full = typ.getAttribute("data-full") || "";
+        typ.textContent = full.slice(0, Math.floor(clamp((lt - 0.10) / Math.min(1.1, dur * 0.30)) * full.length));
+      }
+    });
+    if (imgTasks.length) await Promise.all(imgTasks);
+
+    const subEl = document.getElementById("sub-text");
+    const subs = STAGES[activeIdx].sc.subtitles || [];
+    let cur = null;
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) { cur = subs[i]; break; }
+    }
+    subEl.textContent = cur ? cleanText(cur.text) : "";
+  };
+
+  window.__renderCover = async function() {
+    if (!SPEC || !SPEC.cover) return;
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const el = document.getElementById("cover-mode");
+    el.style.display = "block";
+    const pills = (c.pills || []).slice(0, 3).map(p => `<div class="cy-cov-pill">${esc(cleanText(p))}</div>`).join("");
+    el.innerHTML = `
+      <div class="cy-cov">
+        <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:20px;color:var(--cyan);">
+          <span>[ ${esc(cleanText(c.tag || "CYBER INTEL"))} ]</span><span>HUD // 30FPS</span>
+        </div>
+        <div class="cy-cov-img">
+          <img src="${mediaUrl("titan_01.png")}" alt="Cyber Hardware" />
+          <div class="hud-tag">TARGET ACQUIRED</div>
+        </div>
+        <div class="cy-cov-num">${esc(cleanText(c.kicker_num || "220 tok/s"))}</div>
+        <div class="cy-cov-h">${c.headline_html || esc(cleanText(c.headline || ""))}</div>
+        <div style="font-size:29px;color:#cbd5e1;font-weight:700;">${esc(cleanText(c.subtitle || ""))}</div>
+        <div class="cy-cov-pills">${pills}</div>
+      </div>
+    `;
+    await waitAllImgs(el);
+  };
+})();
+</script>
+</body>
+</html>

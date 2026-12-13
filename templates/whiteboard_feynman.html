@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, initial-scale=1.0" />
+<title>yt2douyin · 手绘白板 费曼秒懂图解风 (1080x1920 @ 30fps)</title>
+<style>
+  :root {
+    --paper: #fbf8f1;
+    --ink: #1e293b;
+    --red: #e03131;
+    --blue: #1971c2;
+    --green: #2f9e44;
+    --yellow: #ffe066;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden;
+    background: var(--paper); color: var(--ink); font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  #app {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden;
+    background-color: var(--paper);
+    background-image: radial-gradient(#cbd5e1 1.6px, transparent 1.6px);
+    background-size: 28px 28px;
+  }
+
+  /* Notebook Header */
+  .wb-top {
+    position: absolute; left: 64px; width: 868px; top: 82px; z-index: 20;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .wb-prog { display: flex; gap: 8px; height: 5px; }
+  .wb-pseg { flex: 1; background: rgba(30, 41, 59, 0.14); border-radius: 99px; overflow: hidden; }
+  .wb-pfill { height: 100%; width: 0%; background: var(--blue); border-radius: 99px; }
+  .wb-hdr {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2.5px dashed rgba(30, 41, 59, 0.25); padding-bottom: 10px;
+  }
+  .wb-stamp {
+    background: var(--ink); color: #fbf8f1; font-size: 22px; font-weight: 900;
+    padding: 6px 16px; border-radius: 8px; transform: rotate(-1deg);
+  }
+  .wb-page-no { font-family: var(--font-mono); font-size: 20px; font-weight: 800; color: #64748b; }
+
+  .wb-stage {
+    position: absolute; left: 64px; top: 162px; width: 868px; height: 1220px; z-index: 10;
+    display: flex; flex-direction: column; justify-content: center; gap: 20px;
+    opacity: 0; visibility: hidden;
+  }
+
+  .wb-title {
+    font-size: 48px; font-weight: 900; color: var(--ink); line-height: 1.18;
+    display: inline-block; position: relative;
+  }
+  .hl-mark {
+    position: relative; display: inline-block; padding: 2px 10px; z-index: 1;
+  }
+  .hl-mark::before {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 62%;
+    background: var(--yellow); z-index: -1; border-radius: 6px;
+    transform-origin: left center; transform: scaleX(var(--hl, 1));
+  }
+
+  /* Hand-Drawn Sketch Card */
+  .sketch-card {
+    background: #ffffff;
+    border: 3px solid var(--ink);
+    border-radius: 18px 22px 19px 24px / 22px 18px 24px 19px;
+    padding: 22px 26px;
+    box-shadow: 7px 7px 0 rgba(30, 41, 59, 0.12);
+    position: relative;
+  }
+  .sketch-card.red { border-color: var(--red); background: #fff5f5; box-shadow: 7px 7px 0 rgba(224, 49, 49, 0.14); }
+  .sketch-card.blue { border-color: var(--blue); background: #eff6ff; box-shadow: 7px 7px 0 rgba(25, 113, 194, 0.14); }
+  .sketch-card.green { border-color: var(--green); background: #f0fdf4; box-shadow: 7px 7px 0 rgba(47, 158, 68, 0.14); }
+
+  /* Taped Polaroid Real Photo / B-Roll Frame */
+  .polaroid {
+    position: relative;
+    background: #ffffff;
+    padding: 12px 12px 38px;
+    border: 2.5px solid #334155;
+    border-radius: 6px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+  }
+  .polaroid::before {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 150px;
+    height: 30px;
+    background: rgba(255, 224, 102, 0.78);
+    border: 1px solid rgba(180, 140, 20, 0.25);
+    z-index: 6;
+  }
+  .polaroid-win {
+    width: 100%; height: 100%; overflow: hidden; border-radius: 3px; background: #0f172a;
+  }
+  .polaroid-win img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .crop-clean { transform: scale(1.13); transform-origin: 64% 58%; }
+  .polaroid-cap {
+    position: absolute; bottom: 7px; left: 16px; right: 16px;
+    font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: #334155;
+    display: flex; justify-content: space-between;
+  }
+
+  .w-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .w-big-num { font-family: var(--font-mono); font-size: 76px; font-weight: 900; line-height: 1.02; color: var(--red); }
+  .w-txt { font-size: 26px; font-weight: 700; color: #334155; line-height: 1.44; }
+  .w-badge {
+    display: inline-block; font-family: var(--font-mono); font-size: 19px; font-weight: 900;
+    padding: 4px 12px; border-radius: 6px; background: var(--blue); color: #fff;
+  }
+  .w-badge.red { background: var(--red); }
+  .w-badge.green { background: var(--green); }
+
+  .wb-svg-arrow { width: 100%; height: 64px; display: block; overflow: visible; }
+  .wb-cmd {
+    font-family: var(--font-mono); font-size: 24px; font-weight: 800; color: #f8fafc;
+    background: #1e293b; padding: 18px 22px; border-radius: 12px; line-height: 1.4; word-break: break-word;
+  }
+
+  /* High-Contrast Light-Mode Subtitle Pill */
+  .subtitle-zone {
+    position: absolute; left: 64px; width: 868px; bottom: 356px; z-index: 25;
+    pointer-events: none; text-align: center; min-height: 98px;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  #sub-text {
+    font-size: 37px; font-weight: 900; line-height: 1.36; color: #0f172a;
+    background: rgba(255, 255, 255, 0.92);
+    border: 2.5px solid #1e293b;
+    border-radius: 14px;
+    padding: 10px 22px;
+    box-shadow: 5px 5px 0 rgba(30, 41, 59, 0.14);
+  }
+  #sub-text:empty { display: none; }
+
+  /* Cover Mode */
+  #cover-mode {
+    display: none; position: absolute; inset: 0; z-index: 35;
+    background-color: var(--paper);
+    background-image: radial-gradient(#cbd5e1 1.6px, transparent 1.6px);
+    background-size: 28px 28px;
+  }
+  .wb-cov {
+    position: absolute; left: 68px; right: 68px; top: 290px; bottom: 306px;
+    background: #ffffff; border: 4px solid var(--ink); border-radius: 22px;
+    box-shadow: 12px 12px 0 rgba(30, 41, 59, 0.14);
+    padding: 36px 40px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .wb-cov-h { font-size: 74px; font-weight: 900; line-height: 1.12; color: var(--ink); }
+  .wb-cov-h span { color: var(--red); }
+  .wb-cov-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .wb-cov-pill {
+    border: 2.5px solid var(--ink); border-radius: 10px; background: #fffbeb;
+    padding: 14px 8px; text-align: center; font-size: 23px; font-weight: 900; color: var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="video-mode">
+    <div class="wb-top">
+      <div class="wb-prog" id="wb-prog"></div>
+      <div class="wb-hdr">
+        <div class="wb-stamp" id="wb-brand">费曼秒懂笔记 · SKETCH</div>
+        <div class="wb-page-no" id="wb-pg">PAGE 01 / 04</div>
+      </div>
+    </div>
+    <div id="wb-root"></div>
+    <div class="subtitle-zone"><div id="sub-text"></div></div>
+  </div>
+  <div id="cover-mode"></div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const seg = (t, t0, t1) => (t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1));
+  const EXPO = 1 - Math.pow(2, -10);
+  const easeOutExpo = u => (u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * clamp(u))) / EXPO);
+
+  let SPEC = null;
+  let STAGES = [];
+
+  function cleanText(s) { return String(s || "").replace(/[❌✅🔥⚡🚀🎬🔍🎯💡🤖🍎✏️🔬🔧]/gu, "").trim(); }
+  function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function mediaUrl(rel) {
+    const base = (SPEC && SPEC.media_base_url) ? SPEC.media_base_url.replace(/\/+$/, "") : "../assets/real_media";
+    return `${base}/${rel}`;
+  }
+  function brollFrameUrl(dirName, localT, total = 150, fps = 30, offset = 0) {
+    const idx = ((Math.floor(Math.max(0, localT) * fps) + offset) % total) + 1;
+    return mediaUrl(`${dirName}/f_${String(idx).padStart(3, "0")}.jpg`);
+  }
+  async function setImgAndDecode(imgEl, url) {
+    if (!imgEl || imgEl.dataset.cur === url) return;
+    imgEl.dataset.cur = url;
+    imgEl.src = url;
+    try { await imgEl.decode(); } catch (_) {}
+  }
+  async function waitAllImgs(root) {
+    await Promise.all(Array.from(root.querySelectorAll("img")).map(im =>
+      (im.complete && im.naturalWidth > 0) ? Promise.resolve() : im.decode().catch(() => {})
+    ));
+  }
+
+  function sceneBucket(sc, idx) {
+    const tp = String(sc.type || "");
+    if (["punch_split", "wechat_hook", "chronicle_3d"].includes(tp)) return 0;
+    if (["versus_pill", "pcb_anatomy", "hardware_duel"].includes(tp)) return 1;
+    if (["speed_gauges", "gpu_pk", "matrix_mac"].includes(tp)) return 2;
+    if (["clean_cmd", "checklist_cta", "die_anatomy"].includes(tp)) return 3;
+    return idx % 4;
+  }
+
+  function buildStageHtml(sc, idx) {
+    const b = sceneBucket(sc, idx);
+    const title = cleanText(sc.green_tag || sc.section_title || sc.kicker || `笔记 0${idx + 1}`);
+
+    if (b === 0) {
+      const hero = cleanText(sc.hero || (SPEC && SPEC.cover && SPEC.cover.kicker_num) || "220 tok/s");
+      const myth = cleanText(sc.myth || (Array.isArray(sc.bubbles) ? sc.bubbles.slice(0, 2).join(" · ") : "") || "");
+      const ans = cleanText(sc.reply || sc.badge || sc.verdict || "");
+      return `
+        <div class="wb-title">01. <span class="hl-mark" data-role="hl">${esc(title)}</span></div>
+        <div class="polaroid" style="height:345px;transform:rotate(-1.2deg);">
+          <div class="polaroid-win">
+            <img data-broll="broll_gpu_macro" data-offset="15" class="crop-clean" src="${brollFrameUrl("broll_gpu_macro", 0, 150, 30, 15)}" alt="Real GPU Photo" />
+          </div>
+          <div class="polaroid-cap"><span>Fig 1. 实拍测试硬件</span><span>30FPS 实录</span></div>
+        </div>
+        <svg class="wb-svg-arrow" viewBox="0 0 868 64">
+          <path data-role="ink" data-len="520" d="M 140 6 Q 320 56, 480 28 T 740 44" fill="none" stroke="#e03131" stroke-width="5" stroke-linecap="round"/>
+          <path data-role="ink" data-len="90" d="M 716 28 L 744 45 L 714 58" fill="none" stroke="#e03131" stroke-width="5" stroke-linecap="round"/>
+          <text x="240" y="24" fill="#e03131" font-size="24" font-weight="900">实测直接打破误区！</text>
+        </svg>
+        <div class="sketch-card red">
+          <span class="w-badge red">误区 vs 真相</span>
+          <div class="w-txt" style="margin-top:8px;text-decoration:line-through;color:#64748b;">${esc(myth)}</div>
+          <div class="w-big-num" style="margin-top:8px;">${esc(hero)}</div>
+          <div class="w-txt" style="color:#0f172a;margin-top:6px;">${esc(ans)}</div>
+        </div>
+      `;
+    }
+
+    if (b === 1) {
+      const hotT = cleanText(sc.good_title || "3.8B 热专家核心");
+      const coldT = cleanText(sc.bad_title || "20.5B 隐藏词表权重");
+      const hotN = cleanText(sc.good_note || "锁死显存 · 99.6% 高频命中");
+      const coldN = cleanText(sc.bad_note || "卸载到 64G 内存 · 绕开显存墙");
+      return `
+        <div class="wb-title">02. <span class="hl-mark" data-role="hl">${esc(title)}</span></div>
+        <div class="polaroid" style="height:385px;transform:rotate(0.8deg);">
+          <div class="polaroid-win">
+            <img class="crop-clean" src="${mediaUrl("titan_10.png")}" alt="Real Dual PCB" />
+          </div>
+          <div class="polaroid-cap"><span>Fig 2. 真实裸板显存颗粒拆解</span><span>冷热彻底分流</span></div>
+        </div>
+        <svg class="wb-svg-arrow" viewBox="0 0 868 58">
+          <path data-role="ink" data-len="240" d="M 320 4 Q 240 30, 190 52" fill="none" stroke="#2f9e44" stroke-width="5" stroke-linecap="round"/>
+          <path data-role="ink" data-len="240" d="M 548 4 Q 628 30, 678 52" fill="none" stroke="#1971c2" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="w-grid-2">
+          <div class="sketch-card green">
+            <span class="w-badge green">热脑锁显存</span>
+            <div style="font-size:29px;font-weight:900;margin-top:10px;color:#14532d;">${esc(hotT)}</div>
+            <div class="w-txt" style="font-size:22px;margin-top:8px;">${esc(hotN)}</div>
+          </div>
+          <div class="sketch-card blue">
+            <span class="w-badge">词表扔内存</span>
+            <div style="font-size:29px;font-weight:900;margin-top:10px;color:#1e3a8a;">${esc(coldT)}</div>
+            <div class="w-txt" style="font-size:22px;margin-top:8px;">${esc(coldN)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (b === 2) {
+      const g = sc.gauges || [];
+      const lVal = Number(sc.left_val != null ? sc.left_val : (g[0] ? g[0].value : 90));
+      const rVal = Number(sc.right_val != null ? sc.right_val : (g[1] ? g[1].value : 220));
+      const lGpu = cleanText(sc.left_gpu || (g[0] && g[0].label) || "RTX 4090 传统");
+      const rGpu = cleanText(sc.right_gpu || (g[1] && g[1].label) || "RTX 3080 分流");
+      const unit = cleanText(sc.speed_unit || "tok/s");
+      return `
+        <div class="wb-title">03. <span class="hl-mark" data-role="hl">${esc(title)}</span></div>
+        <div class="w-grid-2">
+          <div class="sketch-card">
+            <span class="w-badge" style="background:#64748b;">对照组</span>
+            <div style="font-size:28px;font-weight:900;margin-top:8px;">${esc(lGpu)}</div>
+            <div class="w-big-num" style="color:#64748b;margin-top:6px;" data-role="wnum" data-val="${lVal}">0</div>
+            <div class="w-txt" style="font-size:22px;">${esc(unit)}</div>
+          </div>
+          <div class="sketch-card green">
+            <span class="w-badge green">实测胜出 · ${esc(cleanText(sc.banner_pill || "+144%"))}</span>
+            <div style="font-size:28px;font-weight:900;margin-top:8px;color:#14532d;">${esc(rGpu)}</div>
+            <div class="w-big-num" style="color:var(--green);margin-top:6px;" data-role="wnum" data-val="${rVal}">0</div>
+            <div class="w-txt" style="font-size:22px;color:#14532d;">${esc(unit)}</div>
+          </div>
+        </div>
+        <div class="polaroid" style="height:345px;transform:rotate(-0.9deg);">
+          <div class="polaroid-win">
+            <img data-broll="broll_nvidia_smi_live" data-offset="30" src="${brollFrameUrl("broll_nvidia_smi_live", 0, 150, 30, 30)}" alt="Live Host Telemetry" />
+          </div>
+          <div class="polaroid-cap"><span>Fig 3. 本机 RTX 3080 20G 实时遥测</span><span>${esc(cleanText(sc.banner_text || "99.6% 命中"))}</span></div>
+        </div>
+      `;
+    }
+
+    const rules = (sc.rules || sc.outputs || []).slice(0, 3).map((r, ri) =>
+      `<div style="display:flex;align-items:center;gap:14px;font-size:26px;font-weight:800;color:#0f172a;">
+         <svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0;"><circle cx="17" cy="17" r="14" fill="none" stroke="#2f9e44" stroke-width="3.5" data-role="ink" data-len="90"/><path d="M 10 17 L 15 22 L 24 12" fill="none" stroke="#2f9e44" stroke-width="3.5" stroke-linecap="round" data-role="ink" data-len="30"/></svg>
+         <span>${esc(cleanText(String(r).replace(/<[^>]+>/g, "")))}</span>
+       </div>`
+    ).join("");
+    return `
+      <div class="wb-title">04. <span class="hl-mark" data-role="hl">${esc(title)}</span></div>
+      <div class="wb-cmd">$ <span data-role="wtyped" data-full="${esc(sc.command || "")}"></span></div>
+      <div class="sketch-card blue" style="display:flex;flex-direction:column;gap:14px;">
+        <span class="w-badge" style="align-self:flex-start;">考前重点 · 避坑清单</span>
+        ${rules}
+      </div>
+      <div class="polaroid" style="height:245px;transform:rotate(0.7deg);">
+        <div class="polaroid-win"><img class="crop-clean" src="${mediaUrl("titan_09.png")}" alt="Real Teardown" /></div>
+        <div class="polaroid-cap"><span>Fig 4. 收藏防走丢 · 完整命令见评论区</span><span>FEYNMAN NOTE</span></div>
+      </div>
+      <div class="sketch-card red" style="text-align:center;">
+        <div style="font-size:34px;font-weight:900;color:#0f172a;line-height:1.35;">${sc.cta || esc(cleanText(sc.narration || ""))}</div>
+      </div>
+    `;
+  }
+
+  window.__loadSpec = async function(spec) {
+    SPEC = spec;
+    document.getElementById("video-mode").style.display = "block";
+    document.getElementById("cover-mode").style.display = "none";
+    document.getElementById("wb-brand").textContent = "费曼笔记 · " + cleanText(spec.brand_badge || "SKETCH").slice(0, 20);
+    const scenes = spec.scenes || [];
+    document.getElementById("wb-prog").innerHTML = scenes.map((_, i) =>
+      `<div class="wb-pseg"><div class="wb-pfill" id="wbp-${i}"></div></div>`
+    ).join("");
+    const root = document.getElementById("wb-root");
+    root.innerHTML = "";
+    STAGES = [];
+    scenes.forEach((sc, i) => {
+      const div = document.createElement("div");
+      div.className = "wb-stage";
+      div.innerHTML = buildStageHtml(sc, i);
+      root.appendChild(div);
+      STAGES.push({ el: div, sc, idx: i });
+    });
+    await waitAllImgs(root);
+  };
+
+  window.__seek = async function(t) {
+    if (!SPEC || !STAGES.length) return;
+    let activeIdx = STAGES.length - 1;
+    for (let i = 0; i < STAGES.length; i++) {
+      if (t < STAGES[i].sc.end) { activeIdx = i; break; }
+    }
+    document.getElementById("wb-pg").textContent = `PAGE 0${activeIdx + 1} / 0${STAGES.length}`;
+    const imgTasks = [];
+    STAGES.forEach(({ el, sc, idx }) => {
+      const dur = Math.max(0.1, sc.end - sc.start);
+      const pf = document.getElementById(`wbp-${idx}`);
+      if (pf) {
+        if (idx < activeIdx) pf.style.width = "100%";
+        else if (idx > activeIdx) pf.style.width = "0%";
+        else pf.style.width = `${(clamp((t - sc.start) / dur) * 100).toFixed(1)}%`;
+      }
+      if (idx !== activeIdx) { el.style.visibility = "hidden"; el.style.opacity = "0"; return; }
+      el.style.visibility = "visible";
+      const lt = Math.max(0, t - sc.start);
+      el.style.opacity = clamp(lt / 0.16).toFixed(3);
+
+      el.querySelectorAll("img[data-broll]").forEach(img => {
+        const dir = img.getAttribute("data-broll");
+        const off = parseInt(img.getAttribute("data-offset") || "0", 10);
+        imgTasks.push(setImgAndDecode(img, brollFrameUrl(dir, lt, 150, 30, off)));
+      });
+      el.querySelectorAll('[data-role="hl"]').forEach(h => {
+        h.style.setProperty("--hl", easeOutExpo(seg(lt, 0.08, 0.72)).toFixed(3));
+      });
+      el.querySelectorAll('[data-role="ink"]').forEach((path, pi) => {
+        const len = parseFloat(path.getAttribute("data-len") || "300");
+        const p = easeOutExpo(seg(lt, 0.22 + pi * 0.20, 0.98 + pi * 0.20));
+        path.style.strokeDasharray = String(len);
+        path.style.strokeDashoffset = String((len * (1 - p)).toFixed(1));
+      });
+      el.querySelectorAll('[data-role="wnum"]').forEach((nEl, ni) => {
+        const val = parseFloat(nEl.getAttribute("data-val") || "0");
+        nEl.textContent = String(Math.round(val * easeOutExpo(seg(lt, 0.20 + ni * 0.25, 1.10 + ni * 0.25))));
+      });
+      const typ = el.querySelector('[data-role="wtyped"]');
+      if (typ) {
+        const full = typ.getAttribute("data-full") || "";
+        typ.textContent = full.slice(0, Math.floor(clamp((lt - 0.10) / Math.min(1.1, dur * 0.30)) * full.length));
+      }
+    });
+    if (imgTasks.length) await Promise.all(imgTasks);
+
+    const subEl = document.getElementById("sub-text");
+    const subs = STAGES[activeIdx].sc.subtitles || [];
+    let cur = null;
+    for (let i = 0; i < subs.length; i++) {
+      if (t >= subs[i].start && t <= subs[i].end) { cur = subs[i]; break; }
+    }
+    subEl.textContent = cur ? cleanText(cur.text) : "";
+  };
+
+  window.__renderCover = async function() {
+    if (!SPEC || !SPEC.cover) return;
+    const c = SPEC.cover;
+    document.getElementById("video-mode").style.display = "none";
+    const el = document.getElementById("cover-mode");
+    el.style.display = "block";
+    const pills = (c.pills || []).slice(0, 3).map(p => `<div class="wb-cov-pill">${esc(cleanText(p))}</div>`).join("");
+    el.innerHTML = `
+      <div class="wb-cov">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="wb-stamp">✏️ ${esc(cleanText(c.tag || "手绘秒懂笔记"))}</div>
+          <div class="wb-page-no">FEYNMAN · 30FPS</div>
+        </div>
+        <div class="polaroid" style="height:310px;transform:rotate(-1.1deg);">
+          <div class="polaroid-win"><img class="crop-clean" src="${mediaUrl("rtx4090_gk03.png")}" alt="Real Hardware Print" /></div>
+          <div class="polaroid-cap"><span>一图看懂核心原理</span><span>实拍对照</span></div>
+        </div>
+        <div class="w-big-num">${esc(cleanText(c.kicker_num || "220 tok/s"))}</div>
+        <div class="wb-cov-h">${c.headline_html || esc(cleanText(c.headline || ""))}</div>
+        <div class="w-txt" style="font-size:28px;">${esc(cleanText(c.subtitle || ""))}</div>
+        <div class="wb-cov-pills">${pills}</div>
+      </div>
+    `;
+    await waitAllImgs(el);
+  };
+})();
+</script>
+</body>
+</html>

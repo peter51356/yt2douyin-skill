@@ -26,13 +26,16 @@ user_recordings/
 *.pcm
 *.jpg
 *.jpeg
+*.gif
 assets/real_media/broll_*/
 assets/real_media/kart_*
 templates/danche_kartsim_champion.html
 
-# Explicitly allow tracked CC0/CC-BY real media seed plates, BGM, and README previews
+# Explicitly allow tracked CC0/CC-BY real media seed plates, BGM, README previews & style GIFs
 !assets/*.png
 !assets/*.jpg
+!assets/*.gif
+!assets/style_gifs/*.gif
 !assets/bgm/*.mp3
 !assets/real_media/*.jpg
 !assets/real_media/*.png
